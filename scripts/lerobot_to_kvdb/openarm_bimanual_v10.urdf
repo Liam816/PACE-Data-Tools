@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Kinematics-only OpenArm v1.0 bimanual URDF.
+
+  Derived without geometry/inertials from enactic/openarm_description tag 1.0.4,
+  commit 5db5232d4bbf7396222437a568c625176bac1139. The upstream package is
+  Copyright 2025 Enactic, Inc. and licensed under Apache-2.0.
+
+  The body-frame arm mounts, seven revolute joints, hand mount, and TCP offsets
+  are unchanged from the upstream generated v10 bimanual URDF.
+-->
+<robot name="openarm_bimanual_v10_kinematics">
+  <link name="openarm_body_link0"/>
+
+  <link name="openarm_left_link0"/>
+  <joint name="openarm_left_openarm_body_link0_joint" type="fixed">
+    <parent link="openarm_body_link0"/>
+    <child link="openarm_left_link0"/>
+    <origin xyz="0.0 0.031 0.698" rpy="-1.5708 0 0"/>
+  </joint>
+  <link name="openarm_left_link1"/>
+  <joint name="openarm_left_joint1" type="revolute">
+    <parent link="openarm_left_link0"/>
+    <child link="openarm_left_link1"/>
+    <origin xyz="0.0 0.0 0.0625" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.490659" upper="1.396263" effort="40" velocity="16.754666"/>
+  </joint>
+  <link name="openarm_left_link2"/>
+  <joint name="openarm_left_joint2" type="revolute">
+    <parent link="openarm_left_link1"/>
+    <child link="openarm_left_link2"/>
+    <origin xyz="-0.0301 0.0 0.06" rpy="-1.57079632679 0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-3.3161253267948965" upper="0.17453267320510335" effort="40" velocity="16.754666"/>
+  </joint>
+  <link name="openarm_left_link3"/>
+  <joint name="openarm_left_joint3" type="revolute">
+    <parent link="openarm_left_link2"/>
+    <child link="openarm_left_link3"/>
+    <origin xyz="0.0301 0.0 0.06625" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.570796" upper="1.570796" effort="27" velocity="5.445426"/>
+  </joint>
+  <link name="openarm_left_link4"/>
+  <joint name="openarm_left_joint4" type="revolute">
+    <parent link="openarm_left_link3"/>
+    <child link="openarm_left_link4"/>
+    <origin xyz="0.0 0.0315 0.15375" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="2.443461" effort="27" velocity="5.445426"/>
+  </joint>
+  <link name="openarm_left_link5"/>
+  <joint name="openarm_left_joint5" type="revolute">
+    <parent link="openarm_left_link4"/>
+    <child link="openarm_left_link5"/>
+    <origin xyz="0.0 -0.0315 0.0955" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.570796" upper="1.570796" effort="7" velocity="20.943946"/>
+  </joint>
+  <link name="openarm_left_link6"/>
+  <joint name="openarm_left_joint6" type="revolute">
+    <parent link="openarm_left_link5"/>
+    <child link="openarm_left_link6"/>
+    <origin xyz="0.0375 0.0 0.1205" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.785398" upper="0.785398" effort="7" velocity="20.943946"/>
+  </joint>
+  <link name="openarm_left_link7"/>
+  <joint name="openarm_left_joint7" type="revolute">
+    <parent link="openarm_left_link6"/>
+    <child link="openarm_left_link7"/>
+    <origin xyz="-0.0375 0.0 0.0" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="7" velocity="20.943946"/>
+  </joint>
+  <link name="openarm_left_hand"/>
+  <joint name="left_openarm_hand_joint" type="fixed">
+    <parent link="openarm_left_link7"/>
+    <child link="openarm_left_hand"/>
+    <origin xyz="0 0 0.1001" rpy="0 0 0"/>
+  </joint>
+  <link name="openarm_left_hand_tcp"/>
+  <joint name="openarm_left_hand_tcp_joint" type="fixed">
+    <parent link="openarm_left_hand"/>
+    <child link="openarm_left_hand_tcp"/>
+    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+  </joint>
+
+  <link name="openarm_right_link0"/>
+  <joint name="openarm_right_openarm_body_link0_joint" type="fixed">
+    <parent link="openarm_body_link0"/>
+    <child link="openarm_right_link0"/>
+    <origin xyz="0.0 -0.031 0.698" rpy="1.5708 0 0"/>
+  </joint>
+  <link name="openarm_right_link1"/>
+  <joint name="openarm_right_joint1" type="revolute">
+    <parent link="openarm_right_link0"/>
+    <child link="openarm_right_link1"/>
+    <origin xyz="0.0 0.0 0.0625" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.396263" upper="3.490659" effort="40" velocity="16.754666"/>
+  </joint>
+  <link name="openarm_right_link2"/>
+  <joint name="openarm_right_joint2" type="revolute">
+    <parent link="openarm_right_link1"/>
+    <child link="openarm_right_link2"/>
+    <origin xyz="-0.0301 0.0 0.06" rpy="1.57079632679 0 0"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="-0.17453267320510335" upper="3.3161253267948965" effort="40" velocity="16.754666"/>
+  </joint>
+  <link name="openarm_right_link3"/>
+  <joint name="openarm_right_joint3" type="revolute">
+    <parent link="openarm_right_link2"/>
+    <child link="openarm_right_link3"/>
+    <origin xyz="0.0301 0.0 0.06625" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.570796" upper="1.570796" effort="27" velocity="5.445426"/>
+  </joint>
+  <link name="openarm_right_link4"/>
+  <joint name="openarm_right_joint4" type="revolute">
+    <parent link="openarm_right_link3"/>
+    <child link="openarm_right_link4"/>
+    <origin xyz="0.0 0.0315 0.15375" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="2.443461" effort="27" velocity="5.445426"/>
+  </joint>
+  <link name="openarm_right_link5"/>
+  <joint name="openarm_right_joint5" type="revolute">
+    <parent link="openarm_right_link4"/>
+    <child link="openarm_right_link5"/>
+    <origin xyz="0.0 -0.0315 0.0955" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.570796" upper="1.570796" effort="7" velocity="20.943946"/>
+  </joint>
+  <link name="openarm_right_link6"/>
+  <joint name="openarm_right_joint6" type="revolute">
+    <parent link="openarm_right_link5"/>
+    <child link="openarm_right_link6"/>
+    <origin xyz="0.0375 0.0 0.1205" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.785398" upper="0.785398" effort="7" velocity="20.943946"/>
+  </joint>
+  <link name="openarm_right_link7"/>
+  <joint name="openarm_right_joint7" type="revolute">
+    <parent link="openarm_right_link6"/>
+    <child link="openarm_right_link7"/>
+    <origin xyz="-0.0375 0.0 0.0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.570796" upper="1.570796" effort="7" velocity="20.943946"/>
+  </joint>
+  <link name="openarm_right_hand"/>
+  <joint name="right_openarm_hand_joint" type="fixed">
+    <parent link="openarm_right_link7"/>
+    <child link="openarm_right_hand"/>
+    <origin xyz="0 0 0.1001" rpy="0 0 0"/>
+  </joint>
+  <link name="openarm_right_hand_tcp"/>
+  <joint name="openarm_right_hand_tcp_joint" type="fixed">
+    <parent link="openarm_right_hand"/>
+    <child link="openarm_right_hand_tcp"/>
+    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+  </joint>
+</robot>

@@ -1,0 +1,6 @@
+# Versions verified on the migration server (Python 3.11.11).
+av==16.1.0
+lz4==4.4.5
+numpy==1.26.4
+pandas==2.3.3
+pyarrow==22.0.0

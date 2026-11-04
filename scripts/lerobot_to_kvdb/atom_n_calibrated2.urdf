@@ -1,0 +1,1209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com)
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="atom_robot">
+  <link
+    name="chassis_link">
+    <inertial>
+      <origin
+        xyz="0.031125 1.8955E-07 -0.14253"
+        rpy="0 0 0" />
+      <mass
+        value="63.894" />
+      <inertia
+        ixx="1.781"
+        ixy="-2.0572E-05"
+        ixz="0.039739"
+        iyy="1.6418"
+        iyz="1.7186E-06"
+        izz="2.3949" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/chassis_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.69804 0.69804 0.69804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/chassis_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="crus_pitch_link">
+    <inertial>
+      <origin
+        xyz="-0.011036 0.0075946 0.14813"
+        rpy="0 0 0" />
+      <mass
+        value="16.729" />
+      <inertia
+        ixx="0.30541"
+        ixy="0.0014037"
+        ixz="-0.0027464"
+        iyy="0.30027"
+        iyz="0.00020867"
+        izz="0.072354" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/crus_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.49804 0.49804 0.49804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/crus_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="crus_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="chassis_link" />
+    <child
+      link="crus_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-0.9075"
+      upper="1.0995"
+      effort="392"
+      velocity="3.49" />
+  </joint>
+  <link
+    name="thigh_pitch_link">
+    <inertial>
+      <origin
+        xyz="0.034171 -2.8306E-07 0.19682"
+        rpy="0 0 0" />
+      <mass
+        value="6.9481" />
+      <inertia
+        ixx="0.16776"
+        ixy="2.6023E-07"
+        ixz="0.015094"
+        iyy="0.1246"
+        iyz="3.7035E-08"
+        izz="0.078737" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/thigh_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.49804 0.49804 0.49804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/thigh_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="thigh_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0 0.3"
+      rpy="0 0 0" />
+    <parent
+      link="crus_pitch_link" />
+    <child
+      link="thigh_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-0.7156"
+      upper="2.3561"
+      effort="288"
+      velocity="3.49" />
+  </joint>
+  <link
+    name="plevis_pitch_link">
+    <inertial>
+      <origin
+        xyz="-1.5798E-07 0.0014677 0.04659"
+        rpy="0 0 0" />
+      <mass
+        value="10.034" />
+      <inertia
+        ixx="0.063"
+        ixy="-4.7207E-09"
+        ixz="-3.9709E-09"
+        iyy="0.053981"
+        iyz="-0.00068614"
+        izz="0.02833" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/plevis_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.49804 0.49804 0.49804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/plevis_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="plevis_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0 0.4"
+      rpy="0 0 0" />
+    <parent
+      link="thigh_pitch_link" />
+    <child
+      link="plevis_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-2.2863"
+      upper="0.9075"
+      effort="212.5"
+      velocity="3.49" />
+  </joint>
+  <link
+    name="body_yaw_link">
+    <inertial>
+      <origin
+        xyz="-0.0035565 3.8843E-06 0.1307"
+        rpy="0 0 0" />
+      <mass
+        value="8.1039" />
+      <inertia
+        ixx="0.11624"
+        ixy="9.4029E-08"
+        ixz="0.0033172"
+        iyy="0.072231"
+        iyz="4.3323E-07"
+        izz="0.056906" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/body_yaw_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.69804 0.69804 0.69804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/body_yaw_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0 0 0.1833"
+      rpy="0 0 0" />
+    <parent
+      link="plevis_pitch_link" />
+    <child
+      link="body_yaw_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-2.7924"
+      upper="2.7924"
+      effort="182.28"
+      velocity="6.49" />
+  </joint>
+  <link
+    name="head_yaw_link">
+    <inertial>
+      <origin
+        xyz="3.2066E-08 1.4659E-07 0.038542"
+        rpy="0 0 0" />
+      <mass
+        value="0.41194" />
+      <inertia
+        ixx="0.00024682"
+        ixy="-3.0922E-10"
+        ixz="-1.2578E-10"
+        iyy="0.00022059"
+        iyz="-2.335E-10"
+        izz="0.00021656" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/head_yaw_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.69804 0.69804 0.69804 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/head_yaw_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="head_yaw_link"
+    type="revolute">
+    <origin
+      xyz="0 0 0.3092"
+      rpy="0 0 0" />
+    <parent
+      link="body_yaw_link" />
+    <child
+      link="head_yaw_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.57"
+      upper="1.57"
+      effort="12"
+      velocity="11.7" />
+  </joint>
+  <link
+    name="head_pitch_link">
+    <inertial>
+      <origin
+        xyz="0.026371 -0.0028971 -1.002"
+        rpy="0 0 0" />
+      <mass
+        value="121.15" />
+      <inertia
+        ixx="30.553"
+        ixy="0.027521"
+        ixz="-0.014677"
+        iyy="30.015"
+        iyz="0.017776"
+        izz="3.4183" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/head_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/head_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="head_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0 0.041"
+      rpy="0 0 0.025003" />
+    <parent
+      link="head_yaw_link" />
+    <child
+      link="head_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-0.87"
+      upper="0.698"
+      effort="12"
+      velocity="11.7" />
+  </joint>
+  <link
+    name="left_shoulder_pitch_link">
+    <inertial>
+      <origin
+        xyz="-0.0010164 0.036633 0.00087447"
+        rpy="0 0 0" />
+      <mass
+        value="0.14284" />
+      <inertia
+        ixx="0.0001795"
+        ixy="-8.0912E-06"
+        ixz="1.2252E-07"
+        iyy="0.00023158"
+        iyz="-3.5854E-07"
+        izz="0.0002692" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_shoulder_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_shoulder_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_shoulder_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0.1285 0.2395"
+      rpy="0 0 0" />
+    <parent
+      link="body_yaw_link" />
+    <child
+      link="left_shoulder_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-2.97"
+      upper="2.97"
+      effort="93"
+      velocity="4.6" />
+  </joint>
+  <link
+    name="left_shoulder_roll_link">
+    <inertial>
+      <origin
+        xyz="0.0046083 0.002071 -0.042899"
+        rpy="0 0 0" />
+      <mass
+        value="1.7937" />
+      <inertia
+        ixx="0.0070062"
+        ixy="-9.8828E-06"
+        ixz="0.00033431"
+        iyy="0.00706"
+        iyz="-6.5806E-05"
+        izz="0.0024658" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_shoulder_roll_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_shoulder_roll_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_shoulder_roll_joint"
+    type="revolute">
+    <origin
+      xyz="0 0.078 0"
+      rpy="0 0 0" />
+    <parent
+      link="left_shoulder_pitch_link" />
+    <child
+      link="left_shoulder_roll_link" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-0.43"
+      upper="3.14"
+      effort="70"
+      velocity="4.5" />
+  </joint>
+  <link
+    name="left_shoulder_yaw_link">
+    <inertial>
+      <origin
+        xyz="-1.0003E-17 -0.043925 -0.131"
+        rpy="0 0 0" />
+      <mass
+        value="0.0032652" />
+      <inertia
+        ixx="1.4825E-07"
+        ixy="-7.2362E-24"
+        ixz="-9.6421E-35"
+        iyy="2.7591E-07"
+        iyz="-1.7012E-18"
+        izz="1.4825E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_shoulder_yaw_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_shoulder_yaw_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_shoulder_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0 0 -0.134"
+      rpy="-2.1042E-05 0 0" />
+    <parent
+      link="left_shoulder_roll_link" />
+    <child
+      link="left_shoulder_yaw_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-2.97"
+      upper="2.97"
+      effort="70"
+      velocity="4.5" />
+  </joint>
+  <link
+    name="left_elbow_pitch_link">
+    <inertial>
+      <origin
+        xyz="0.076308 0.00051877 -0.00073983"
+        rpy="0 0 0" />
+      <mass
+        value="0.21242" />
+      <inertia
+        ixx="0.00028266"
+        ixy="-9.3908E-06"
+        ixz="5.3226E-06"
+        iyy="0.00073402"
+        iyz="5.8102E-08"
+        izz="0.00086867" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_elbow_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_elbow_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_elbow_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0 -0.131"
+      rpy="0 0 0" />
+    <parent
+      link="left_shoulder_yaw_link" />
+    <child
+      link="left_elbow_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-0.87"
+      upper="3.14"
+      effort="70"
+      velocity="4.5" />
+  </joint>
+  <link
+    name="left_elbow_roll_link">
+    <inertial>
+      <origin
+        xyz="0.049555 0.03805 -0.01945"
+        rpy="0 0 0" />
+      <mass
+        value="0.00021465" />
+      <inertia
+        ixx="1.605E-09"
+        ixy="3.4546E-12"
+        ixz="-5.4214E-10"
+        iyy="3.7954E-09"
+        iyz="-2.1073E-12"
+        izz="2.2331E-09" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_elbow_roll_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_elbow_roll_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_elbow_roll_joint"
+    type="revolute">
+    <origin
+      xyz="0.14529 0 0"
+      rpy="2.1042E-05 0 0" />
+    <parent
+      link="left_elbow_pitch_link" />
+    <child
+      link="left_elbow_roll_link" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-2.97"
+      upper="2.97"
+      effort="34"
+      velocity="5.1" />
+  </joint>
+  <link
+    name="left_wirst_pitch_link">
+    <inertial>
+      <origin
+        xyz="0.0425 0.017999 0.018"
+        rpy="0 0 0" />
+      <mass
+        value="0.0063711" />
+      <inertia
+        ixx="2.8829E-07"
+        ixy="-1.1693E-23"
+        ixz="-1.5553E-23"
+        iyy="4.1333E-07"
+        iyz="-7.519E-21"
+        izz="4.1333E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_wirst_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_wirst_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_wirst_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0.05345 0 0"
+      rpy="-2.1042E-05 0 0" />
+    <parent
+      link="left_elbow_roll_link" />
+    <child
+      link="left_wirst_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-1.57"
+      upper="1.57"
+      effort="34"
+      velocity="5.1" />
+  </joint>
+  <link
+    name="left_wirst_yaw_link">
+    <inertial>
+      <origin
+        xyz="0.022179 0.00012478 0.001565"
+        rpy="0 0 0" />
+      <mass
+        value="0.081796" />
+      <inertia
+        ixx="0.00010797"
+        ixy="1.1814E-07"
+        ixz="-2.5691E-06"
+        iyy="0.00012568"
+        iyz="-1.3899E-07"
+        izz="7.1243E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_wirst_yaw_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/left_wirst_yaw_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="left_wirst_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0.085 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="left_wirst_pitch_link" />
+    <child
+      link="left_wirst_yaw_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.57"
+      upper="1.57"
+      effort="34"
+      velocity="5.1" />
+  </joint>
+  <link
+    name="right_shoulder_pitch_link">
+    <inertial>
+      <origin
+        xyz="0.0010164 -0.036633 0.00087447"
+        rpy="0 0 0" />
+      <mass
+        value="0.14284" />
+      <inertia
+        ixx="0.0001795"
+        ixy="-8.0912E-06"
+        ixz="-1.2252E-07"
+        iyy="0.00023158"
+        iyz="3.5854E-07"
+        izz="0.0002692" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_shoulder_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_shoulder_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_shoulder_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 -0.124699304 0.234073071"
+      rpy="0 0 0" />
+    <parent
+      link="body_yaw_link" />
+    <child
+      link="right_shoulder_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-2.97"
+      upper="2.97"
+      effort="93"
+      velocity="4.6" />
+  </joint>
+  <link
+    name="right_shoulder_roll_link">
+    <inertial>
+      <origin
+        xyz="-0.0046083 -0.002071 -0.042899"
+        rpy="0 0 0" />
+      <mass
+        value="1.7937" />
+      <inertia
+        ixx="0.0070062"
+        ixy="-9.8828E-06"
+        ixz="-0.00033431"
+        iyy="0.00706"
+        iyz="6.5806E-05"
+        izz="0.0024658" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_shoulder_roll_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_shoulder_roll_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_shoulder_roll_joint"
+    type="revolute">
+    <origin
+      xyz="1.65229645e-05 -0.074199186 0"
+      rpy="0 0 0" />
+    <parent
+      link="right_shoulder_pitch_link" />
+    <child
+      link="right_shoulder_roll_link" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="0.43"
+      effort="70"
+      velocity="4.5" />
+  </joint>
+  <link
+    name="right_shoulder_yaw_link">
+    <inertial>
+      <origin
+        xyz="-5.8547E-18 -0.043925 -0.131"
+        rpy="0 0 0" />
+      <mass
+        value="0.0032652" />
+      <inertia
+        ixx="1.4825E-07"
+        ixy="-7.2364E-24"
+        ixz="-9.6421E-35"
+        iyy="2.7591E-07"
+        iyz="-1.7011E-18"
+        izz="1.4825E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_shoulder_yaw_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_shoulder_yaw_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_shoulder_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0 0.00121960341 -0.134528845"
+      rpy="2.1042E-05 0 0" />
+    <parent
+      link="right_shoulder_roll_link" />
+    <child
+      link="right_shoulder_yaw_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-2.97"
+      upper="2.97"
+      effort="70"
+      velocity="4.5" />
+  </joint>
+  <link
+    name="right_elbow_pitch_link">
+    <inertial>
+      <origin
+        xyz="0.076314 0.00051877 -0.000736"
+        rpy="0 0 0" />
+      <mass
+        value="0.21242" />
+      <inertia
+        ixx="0.00028266"
+        ixy="-9.3908E-06"
+        ixz="5.3226E-06"
+        iyy="0.00073402"
+        iyz="5.8102E-08"
+        izz="0.00086867" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_elbow_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_elbow_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_elbow_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 -7.7557904e-05 -0.131528711"
+      rpy="0 0 0" />
+    <parent
+      link="right_shoulder_yaw_link" />
+    <child
+      link="right_elbow_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-0.87"
+      upper="3.14"
+      effort="70"
+      velocity="4.5" />
+  </joint>
+  <link
+    name="right_elbow_roll_link">
+    <inertial>
+      <origin
+        xyz="0.049555 0.038051 -0.019449"
+        rpy="0 0 0" />
+      <mass
+        value="0.00021465" />
+      <inertia
+        ixx="1.605E-09"
+        ixy="3.4774E-12"
+        ixz="-5.4214E-10"
+        iyy="3.7954E-09"
+        iyz="-2.173E-12"
+        izz="2.2331E-09" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_elbow_roll_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_elbow_roll_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_elbow_roll_joint"
+    type="revolute">
+    <origin
+      xyz="0.14522764 -0.000472954196 9.95190219e-09"
+      rpy="-2.1042E-05 0 0" />
+    <parent
+      link="right_elbow_pitch_link" />
+    <child
+      link="right_elbow_roll_link" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-2.97"
+      upper="2.97"
+      effort="34"
+      velocity="5.1" />
+  </joint>
+  <link
+    name="right_wirst_pitch_link">
+    <inertial>
+      <origin
+        xyz="0.0425 0.017999 0.018"
+        rpy="0 0 0" />
+      <mass
+        value="0.0063711" />
+      <inertia
+        ixx="2.8829E-07"
+        ixy="-1.1693E-23"
+        ixz="-4.2446E-23"
+        iyy="4.1333E-07"
+        iyz="-7.5431E-21"
+        izz="4.1333E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_wirst_pitch_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_wirst_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_wirst_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0.0533776433 0.00160722941 3.38193212e-08"
+      rpy="2.1042E-05 0 0" />
+    <parent
+      link="right_elbow_roll_link" />
+    <child
+      link="right_wirst_pitch_link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-1.57"
+      upper="1.57"
+      effort="34"
+      velocity="5.1" />
+  </joint>
+  <link
+    name="right_wirst_yaw_link">
+    <inertial>
+      <origin
+        xyz="0.022179 0.0001248 0.001565"
+        rpy="0 0 0" />
+      <mass
+        value="0.081796" />
+      <inertia
+        ixx="0.00010797"
+        ixy="1.1815E-07"
+        ixz="-2.5691E-06"
+        iyy="0.00012568"
+        iyz="-1.39E-07"
+        izz="7.1243E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_wirst_yaw_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://atom_urdf/meshes_n/right_wirst_yaw_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="right_wirst_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0.0842523108 0 -6.07405793e-12"
+      rpy="0 0 0" />
+    <parent
+      link="right_wirst_pitch_link" />
+    <child
+      link="right_wirst_yaw_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.57"
+      upper="1.57"
+      effort="34"
+      velocity="5.1" />
+  </joint>
+
+
+</robot>

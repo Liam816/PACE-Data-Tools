@@ -1,0 +1,48 @@
+{
+  "source": "/mnt/cpfs/heping/Evo-RL",
+  "destination": "/mnt/cpfs/heping/QuicDataPipe",
+  "migrated_on": "2026-11-04",
+  "unchanged_files": [
+    {
+      "path": "scripts/lerobot_to_kvdb/convert.py",
+      "sha256": "4628d2c33569f7fdf9c88ddcde28342b4d74d71b0970b2a5dab3ebe9c92e0ac6"
+    },
+    {
+      "path": "scripts/lerobot_to_kvdb/__init__.py",
+      "sha256": "fdb91e51d324960db2cd7f7f825aa1db480281fefd2cdf36b4a5169fbc61a294"
+    },
+    {
+      "path": "scripts/lerobot_to_kvdb/README.md",
+      "sha256": "20eba68e8eff401142838c26da9d5e5bc94fca44f1c9ebe748cb52034c1b0176"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "0583375a0ec642ec79c447781f34322b0cfa66baff31258214d040f1f6d86d7c"
+    },
+    {
+      "path": "scripts/lerobot_to_kvdb/P3-AtomW-HRChassis-URDF-0630.urdf",
+      "sha256": "85cb667988d9184780a630c0860a989ba03f6c1e0f85eebded2b3d3539d9d415"
+    },
+    {
+      "path": "scripts/lerobot_to_kvdb/atom_n_calibrated2.urdf",
+      "sha256": "4fd42199c650f9a5253df080aa00a5899775d94d8a14f8c9f297481f0a12153a"
+    },
+    {
+      "path": "scripts/lerobot_to_kvdb/openarm_bimanual_v10.urdf",
+      "sha256": "5ca747a7ee40369e11af2da6db8847fc148998a06563b94b9b3595a6f8b627f7"
+    },
+    {
+      "path": "scripts/lerobot_to_kvdb/piperx_bimanual.urdf",
+      "sha256": "4b2652c29a0ef48e97958137e6e85e1273055cae011b8a9df0078c80d98439c5"
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "scripts/run_lerobot_to_kvdb.sh",
+      "source_sha256": "17c217a6f37ec62719c9f6d924949f432a0f92fb1d479fac3e520a8a271fc111",
+      "sha256": "d6c27454146d4cf24199796f3ec584be4734693028908b1af6585e9dd1a75a78",
+      "updated_on": "2026-11-04",
+      "reason": "Sequential batch conversion with automatic sibling _kvdb outputs; legacy single-input mode retained."
+    }
+  ]
+}

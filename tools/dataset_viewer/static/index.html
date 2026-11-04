@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>QuicDataPipe · 数据集检查</title>
+    <link rel="stylesheet" href="/dashboard.css" />
+    <script src="/dashboard.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <header class="topbar">
+      <a class="wordmark" href="/">QuicDataPipe <span>数据集检查</span></a>
+      <div class="header-tools">
+        <span id="connection" role="status">正在连接</span>
+        <label class="theme-label"
+          >主题<select id="theme" aria-label="页面主题">
+            <option value="system">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+          </select></label
+        >
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="数据集导航">
+        <div class="sidebar-heading">
+          <h2>数据集</h2>
+          <button id="refresh" type="button">刷新目录</button>
+        </div>
+        <p id="root-path" class="path">正在扫描目录</p>
+        <label class="field"
+          >搜索数据集<input
+            id="dataset-search"
+            type="search"
+            placeholder="名称或路径"
+        /></label>
+        <label class="field"
+          >格式<select id="format-filter">
+            <option value="">全部格式</option>
+            <option value="lerobot">LeRobot</option>
+            <option value="kvdb">KVDB</option>
+          </select></label
+        >
+        <p id="dataset-count" class="muted" role="status"></p>
+        <nav id="dataset-list" aria-label="选择数据集" aria-busy="true">
+          <p class="loading-line">正在发现数据集…</p>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="readonly">只读检查</span>
+          <p>源文件不修改。按需读取选中的数据集与 episode。</p>
+        </div>
+      </aside>
+      <main id="main" tabindex="-1">
+        <div id="fatal" class="notice error" role="alert" hidden></div>
+        <div id="empty" class="empty" hidden>
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#icon-squares-four"></use>
+          </svg>
+          <h1>还没有找到数据集</h1>
+          <p>
+            目录中放入 LeRobot 的 meta/info.json，或 KVDB 的 label.pkl 与
+            data.kvdb，再点击刷新目录。
+          </p>
+        </div>
+        <div id="workspace" hidden>
+          <section class="dataset-heading">
+            <div class="heading-line">
+              <span id="format-badge" class="badge"></span
+              ><span id="version" class="muted"></span>
+            </div>
+            <h1 id="dataset-title">选择一个数据集</h1>
+            <p id="dataset-path" class="path"></p>
+            <div id="metrics" class="metrics" aria-live="polite"></div>
+            <div id="dataset-notes" class="notice" hidden></div>
+            <div id="dataset-issues" hidden></div>
+          </section>
+          <section id="explorer" aria-labelledby="explorer-title">
+            <div class="section-heading">
+              <div>
+                <h2 id="explorer-title">Episode 浏览</h2>
+                <p>同步检查相机画面、原始状态与记录动作。</p>
+              </div>
+              <a id="download-csv" class="button" download
+                ><svg class="icon" aria-hidden="true">
+                  <use href="/icons.svg#icon-download-simple"></use></svg
+                >导出当前 CSV</a
+              >
+            </div>
+            <div class="toolbar">
+              <label class="field episode-field"
+                >Episode<select id="episode-select"></select
+              ></label>
+              <div class="button-pair">
+                <button id="prev-episode" type="button">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/icons.svg#icon-caret-left"></use></svg
+                  >上一条</button
+                ><button id="next-episode" type="button">
+                  下一条<svg class="icon" aria-hidden="true">
+                    <use href="/icons.svg#icon-caret-right"></use>
+                  </svg>
+                </button>
+              </div>
+              <div id="episode-meta" class="episode-meta" role="status"></div>
+            </div>
+            <div
+              id="episode-error"
+              class="notice error"
+              role="alert"
+              hidden
+            ></div>
+            <div id="episode-loading" class="loading-line" hidden>
+              正在读取轨迹、检查数值并定位视频…
+            </div>
+            <div id="episode-content" hidden>
+              <div
+                id="camera-grid"
+                class="camera-grid"
+                aria-label="同步相机画面"
+              ></div>
+              <div class="scrubber">
+                <button id="play" class="primary" type="button">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/icons.svg#icon-play"></use></svg
+                  ><span>播放</span>
+                </button>
+                <button id="prev-frame" type="button" aria-label="上一帧">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/icons.svg#icon-caret-left"></use>
+                  </svg>
+                </button>
+                <label class="sr-only" for="frame-range">当前帧序号</label
+                ><input
+                  id="frame-range"
+                  type="range"
+                  min="0"
+                  max="0"
+                  value="0"
+                />
+                <button id="next-frame" type="button" aria-label="下一帧">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/icons.svg#icon-caret-right"></use>
+                  </svg>
+                </button>
+                <label class="frame-input"
+                  >帧<input
+                    id="frame-number"
+                    type="number"
+                    min="0"
+                    value="0" /></label
+                ><span id="frame-total" class="mono"></span>
+                <label class="speed-label"
+                  >步速<select id="speed">
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                  </select></label
+                >
+              </div>
+              <div class="frame-context">
+                <span id="time-label" class="mono"></span
+                ><span id="frame-flags"></span
+                ><span id="frame-status" role="status"></span>
+              </div>
+              <p class="muted playback-note">
+                同步抽帧预览，最多约 4 次图像更新/秒；不代表原视频播放帧率。← /
+                → 逐帧，空格播放或暂停。
+              </p>
+              <div class="trace-grid">
+                <article class="panel">
+                  <div class="chart-heading">
+                    <h3><span class="swatch state"></span>原始状态</h3>
+                    <label class="sr-only" for="state-dim">状态维度</label
+                    ><select id="state-dim"></select>
+                  </div>
+                  <div
+                    id="state-trace"
+                    class="chart"
+                    role="img"
+                    aria-label="状态曲线，横轴为 episode 内帧序号"
+                  ></div>
+                  <p id="state-current" class="current-value mono"></p>
+                </article>
+                <article class="panel">
+                  <div class="chart-heading">
+                    <h3><span class="swatch action"></span>记录动作</h3>
+                    <label class="sr-only" for="action-dim">动作维度</label
+                    ><select id="action-dim"></select>
+                  </div>
+                  <div
+                    id="action-trace"
+                    class="chart"
+                    role="img"
+                    aria-label="动作曲线，横轴为 episode 内帧序号"
+                  ></div>
+                  <p id="action-current" class="current-value mono"></p>
+                </article>
+              </div>
+              <p id="curve-note" class="muted"></p>
+              <details class="data-details">
+                <summary>当前帧的完整字段</summary>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>特征名称</th>
+                        <th>状态</th>
+                        <th>动作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="row-values"></tbody>
+                  </table>
+                </div>
+                <pre id="raw-row"></pre>
+              </details>
+            </div>
+          </section>
+          <section id="quality" aria-labelledby="quality-title">
+            <div class="section-heading">
+              <div>
+                <h2 id="quality-title">当前 episode 检查</h2>
+                <p>
+                  检查已读取的完整轨迹；视频由浏览时按帧解码，不代表全库完整解码。
+                </p>
+              </div>
+              <span id="quality-count" class="badge"></span>
+            </div>
+            <div id="issue-list"></div>
+          </section>
+          <section id="distribution" aria-labelledby="distribution-title">
+            <div class="section-heading">
+              <div>
+                <h2 id="distribution-title">数值分布</h2>
+                <p>保留原始数值与量纲，统计当前 episode 的全部有限值。</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <label class="field"
+                >统计对象<select id="stat-kind">
+                  <option value="state">原始状态</option>
+                  <option value="action">记录动作</option>
+                </select></label
+              ><label class="field grow"
+                >维度<select id="stat-dim"></select
+              ></label>
+            </div>
+            <div class="distribution-grid">
+              <div class="panel">
+                <h3 id="hist-title">数值直方图</h3>
+                <div
+                  id="histogram"
+                  class="chart"
+                  role="img"
+                  aria-label="选中维度的完整数据直方图"
+                ></div>
+              </div>
+              <div class="panel">
+                <h3>统计摘要</h3>
+                <dl id="stat-summary" class="stat-list"></dl>
+              </div>
+            </div>
+            <details class="data-details">
+              <summary>全部维度的统计</summary>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>维度</th>
+                      <th>有限值</th>
+                      <th>NaN / Inf</th>
+                      <th>均值</th>
+                      <th>标准差</th>
+                      <th>最小</th>
+                      <th>最大</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stat-table"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+          <section aria-labelledby="episodes-title">
+            <div class="section-heading">
+              <div>
+                <h2 id="episodes-title">Episode 列表</h2>
+                <p>成功标记未知时保持未知，不会默认当作成功。</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <label class="field grow"
+                >搜索<input
+                  id="episode-search"
+                  type="search"
+                  placeholder="Episode 编号 / 任务文本" /></label
+              ><label class="field"
+                >成功标记<select id="episode-filter">
+                  <option value="">全部</option>
+                  <option value="true">成功</option>
+                  <option value="false">失败</option>
+                  <option value="unknown">未知</option>
+                </select></label
+              >
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Episode</th>
+                    <th>object_id</th>
+                    <th>帧数</th>
+                    <th>时长</th>
+                    <th>成功标记</th>
+                    <th>任务</th>
+                  </tr>
+                </thead>
+                <tbody id="episode-table"></tbody>
+              </table>
+            </div>
+            <div class="pager">
+              <button id="page-prev" type="button">上一页</button
+              ><span id="page-label" role="status"></span
+              ><button id="page-next" type="button">下一页</button>
+            </div>
+          </section>
+          <details class="data-details">
+            <summary>数据集元数据与检查口径</summary>
+            <p>
+              图像、时间与标签均按源格式索引。KVDB
+              没有采样率时，时间轴按首个视频 FPS
+              估算。状态和动作分别使用各自字段名称，不推断丢失的动作。
+            </p>
+            <pre id="metadata"></pre>
+          </details>
+        </div>
+        <footer>QuicDataPipe · LeRobot / KVDB · 数据源只读</footer>
+      </main>
+    </div>
+  </body>
+</html>
