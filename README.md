@@ -137,6 +137,16 @@ rollout/接管数据应使用 `--missing-is-success error --missing-is-intervent
 
 转换细节保留在 [原转换说明](scripts/lerobot_to_kvdb/README.md)。
 
+## 删除 KVDB episode
+
+```bash
+bash scripts/delete_kvdb_episode.sh "/path/to/dataset_kvdb" 5
+```
+
+编号从 0 开始，与 dataset_viewer 一致。此例生成同级的
+`dataset_without_ep0005_kvdb`，并重排剩余 episode 的编号。
+加 `--output-dir NEW_DIR` 可指定输出目录。
+
 ## 验证
 
 ```bash
