@@ -13,6 +13,28 @@ action target, not a reduction of the whole hand. Conversion metadata records
 these feature names and the complete layouts. Source action checks cover all
 twelve hand channels, excluding individually held channels as described below.
 
+## Automatic camera mapping
+
+PiperX profiles, including auto-detected `bi_piper_native`, accept either complete
+camera set below. Source fields use the `observation.images.` prefix.
+
+| KVDB camera | Original PiperX field | Piper native field |
+| --- | --- | --- |
+| `top` | `head_cam` | `head` |
+| `left_wrist` | `left_cam` | `left_wrist` |
+| `right_wrist` | `right_cam` | `right_wrist` |
+
+The original `*_cam` set takes precedence when both sets are complete. Partial
+sets are not combined. ATOM retains `top/left_wrist/right_wrist`; OpenArm retains
+`head/left/right`. These defaults apply to both shell and Python entry points.
+
+Three explicit `--camera-map lerobot_key=kvdb_camera` options override automatic
+selection. Custom source fields must exist, and output cameras must be exactly
+`top`, `left_wrist`, and `right_wrist`. If automatic matching fails, the error
+lists supported sets and available video features. The resolved mapping is
+recorded in `conversion_meta.json`; robot kinematics and label policies are
+unchanged.
+
 ## ATOM P3 forward kinematics
 
 ATOM conversion defaults to the bundled `P3-AtomW-HRChassis-URDF-0630.urdf`,

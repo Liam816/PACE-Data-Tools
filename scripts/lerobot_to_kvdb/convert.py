@@ -103,6 +103,7 @@ class RobotProfile:
     left: ArmProfile
     right: ArmProfile
     camera_map: dict[str, str]
+    camera_map_alternatives: tuple[dict[str, str], ...] = ()
 
     @property
     def radians_per_input_unit(self) -> float:
@@ -227,6 +228,13 @@ PIPERX_PROFILE = RobotProfile(
         "observation.images.left_cam": "left_wrist",
         "observation.images.right_cam": "right_wrist",
     },
+    camera_map_alternatives=(
+        {
+            "observation.images.head": "top",
+            "observation.images.left_wrist": "left_wrist",
+            "observation.images.right_wrist": "right_wrist",
+        },
+    ),
 )
 
 ROBOT_PROFILES = {profile.name: profile for profile in (ATOM_PROFILE, OPENARM_PROFILE, PIPERX_PROFILE)}
@@ -1065,8 +1073,21 @@ def write_conversion_metadata(
 def resolve_camera_map(
     info: dict[str, Any], raw_maps: list[str] | None, profile: RobotProfile
 ) -> dict[str, str]:
+    features = info.get("features", {})
     if not raw_maps:
-        camera_map = dict(profile.camera_map)
+        candidates = (profile.camera_map, *profile.camera_map_alternatives)
+        for candidate in candidates:
+            if all(video_key in features for video_key in candidate):
+                camera_map = dict(candidate)
+                break
+        else:
+            expected = [list(candidate) for candidate in candidates]
+            available = [key for key, feature in features.items() if feature.get("dtype") == "video"]
+            raise ValueError(
+                f"Missing video features in dataset metadata: no complete camera set for {profile.name}; "
+                f"expected one of {expected}; available video features: {available}. "
+                "Pass --camera-map lerobot_key=kvdb_camera exactly three times for custom names."
+            )
     else:
         camera_map = {}
         for raw_map in raw_maps:
@@ -1074,7 +1095,6 @@ def resolve_camera_map(
                 raise ValueError(f"Invalid --camera-map {raw_map!r}; expected lerobot_key=kvdb_camera")
             video_key, camera = [part.strip() for part in raw_map.split("=", 1)]
             camera_map[video_key] = camera
-    features = info.get("features", {})
     missing = [video_key for video_key in camera_map if video_key not in features]
     if missing:
         raise ValueError(f"Missing video features in dataset metadata: {missing}")
@@ -1408,7 +1428,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--camera-map",
         action="append",
         default=None,
-        help="Override camera mapping as lerobot_key=kvdb_camera. Repeat exactly three times.",
+        help=(
+            "Override automatic camera mapping as lerobot_key=kvdb_camera. "
+            "Repeat exactly three times; explicit mappings take precedence over profile defaults."
+        ),
     )
     parser.add_argument("--codec", default="libx264", help="Segment mp4 encoder codec.")
     parser.add_argument("--crf", type=int, default=14)

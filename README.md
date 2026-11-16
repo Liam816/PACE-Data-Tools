@@ -1,7 +1,7 @@
 # QuicDataPipe
 
 独立的 LeRobot v3 → KVDB 转换工具，从 Evo-RL 迁入。不需要安装 Evo-RL、
-LeRobot、PyTorch 或 ROS。转换器与全部 4 份 URDF 原样保留，支持 ATOM、OpenArm、
+LeRobot、PyTorch 或 ROS。保留全部 4 份内置 URDF，支持 ATOM、OpenArm、
 PiperX 的机器人类型自动识别、FK、三路视频、标签与输出校验。
 
 ## 安装
@@ -87,6 +87,33 @@ quicdatapipe-lerobot-to-kvdb --help
 虚拟环境/Conda 环境或显式 `PYTHON_BIN`；都未设置时自动使用项目 `.venv`（若存在），
 最后使用 PATH 中的 `python`。不再使用 Evo-RL 的专属虚拟环境或注入其 `src` 路径。
 
+### 相机命名自动兼容
+
+转换器按机器人配置在 `meta/info.json` 的 `features` 中匹配完整的三路相机。
+PiperX / `bi_piper_native` 自动支持以下两套命名，无需每次传 `--camera-map`。
+下表中的源字段统一以 `observation.images.` 为前缀：
+
+| KVDB 输出相机 | 原 PiperX 命名 | Piper native 命名 |
+| --- | --- | --- |
+| `top` | `head_cam` | `head` |
+| `left_wrist` | `left_cam` | `left_wrist` |
+| `right_wrist` | `right_cam` | `right_wrist` |
+
+两套命名都完整存在时，优先使用原 PiperX 的 `*_cam` 字段；不会混用不完整的两套命名。
+ATOM 继续使用 `top/left_wrist/right_wrist`，OpenArm 继续使用 `head/left/right`。
+例如 Piper native 和 ATOM 数据集可直接混合批量转换，由各自的机器人配置自动选择相机：
+
+```bash
+PYTHON_BIN=/usr/local/bin/python bash scripts/run_lerobot_to_kvdb.sh \
+  /path/to/piper_native_dataset \
+  /path/to/atom_dataset
+```
+
+自定义命名仍可显式传入三条 `--camera-map lerobot_key=kvdb_camera`，优先于自动匹配；
+源字段必须存在，输出必须恰好为 `top/left_wrist/right_wrist` 三路。无法匹配完整命名时，
+报错会列出支持的字段集合和数据集现有的视频字段。实际映射写入 `conversion_meta.json`。
+这项兼容只选择相机字段，不改变机器人关节单位、URDF 或标签策略。
+
 ### 兼容原 shell 默认值
 
 | 环境变量 | 默认值 / 作用 |
@@ -154,7 +181,7 @@ python -m pytest -q
 bash -n scripts/run_lerobot_to_kvdb.sh scripts/activate_repo_env.sh
 ```
 
-测试迁自原转换器，覆盖三个机器人配置、FK、特征布局、O6 手部数据、
+测试迁自原转换器，覆盖三个机器人配置、两套 Piper 相机命名自动匹配及手动覆盖、FK、特征布局、O6 手部数据、
 action/state 检查、成功/干预语义、覆盖前校验，以及真实视频/Parquet 到 KVDB
 及 labels-only 的小型端到端转换。原测试中的两个独立可视化工具测试不在此项目范围。
 
