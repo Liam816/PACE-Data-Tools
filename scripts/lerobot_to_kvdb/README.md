@@ -1,10 +1,10 @@
 # LeRobot to KVDB conversion
 
-Run `scripts/run_lerobot_to_kvdb.sh DATASET_DIR --urdf FILENAME.urdf` or
-`convert.py --input-dir ... --output-dir ... --urdf FILENAME.urdf`.
-The shell also accepts `INPUT_DIR`, `OUTPUT_DIR` and `URDF=FILENAME.urdf`.
-Choose a filename from `urdf/` next to `convert.py` for every conversion,
-including `--labels-only`.
+Run `scripts/run_lerobot_to_kvdb.sh DATASET_DIR --urdf URDF` or
+`convert.py --input-dir ... --output-dir ... --urdf URDF`.
+Every conversion, including `--labels-only`, requires a filename from
+`urdf/` next to `convert.py` or an absolute path to a `.urdf` file.
+The shell also accepts `INPUT_DIR`, `OUTPUT_DIR` and `URDF` with the same file selection rules.
 
 The robot profile resolves joint and gripper features by metadata names.
 `left_claw` and `right_claw` contain the action gripper targets.

@@ -1,7 +1,7 @@
 # QuicDataPipe
 
 独立的 LeRobot v3 → KVDB 转换工具，从 Evo-RL 迁入。不需要安装 Evo-RL、
-LeRobot、PyTorch 或 ROS。保留全部 4 份内置 URDF，支持 ATOM、OpenArm、
+LeRobot、PyTorch 或 ROS。内置 URDF 支持 ATOM、OpenArm、
 PiperX 的机器人类型自动识别、FK、三路视频、标签与输出校验。
 
 ## 安装
@@ -32,9 +32,10 @@ bash scripts/view_datasets.sh DATASET_DIR
 
 ## 转换数据集
 
-每次转换都须用 `--urdf FILENAME.urdf` 指定 `scripts/lerobot_to_kvdb/urdf/` 中
-的文件名。Shell 入口也接受 `URDF=FILENAME.urdf`。同一批次共用一个 URDF，
-需要使用不同 URDF 的数据集应分开调用。
+每次转换都须显式指定 URDF。`--urdf robot.urdf` 会在
+`scripts/lerobot_to_kvdb/urdf/` 中查找，`--urdf /absolute/path/to/robot.urdf`
+会读取指定路径。Shell 入口也可用 `URDF` 环境变量接收这两种写法。
+同一批次共用一个 URDF，需要使用不同 URDF 的数据集应分开调用。
 
 传入多个数据集目录，按给定顺序逐个转换，自动输出到各自同级的 `_kvdb` 目录：
 
@@ -140,7 +141,7 @@ bash scripts/run_lerobot_to_kvdb.sh /path/to/piper_native_dataset --urdf piperx_
 | `INPUT_DIR` | 没有命令行路径时，作为单个输入；不再使用旧硬编码目录 |
 | `OUTPUT_DIR` | 仅用于旧的 `INPUT_DIR` 单目录模式；默认仍为同级 `_kvdb`；命令行路径模式自动生成输出 |
 | `ROBOT` | `auto` |
-| `URDF` | 用环境变量指定 URDF 文件名，也可通过 `--urdf` 指定 |
+| `URDF` | URDF 文件名或绝对路径，也可通过 `--urdf` 指定 |
 | `CODEC` / `CRF` / `GOP` / `PRESET` | `libx264` / `18` / `15` / `veryfast` |
 | `FORCE` | `false`；设为 `true` 允许覆盖非空输出目录 |
 | `NO_SEGMENTS` | `true`；打包后删除中间视频分段 |

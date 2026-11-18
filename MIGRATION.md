@@ -72,5 +72,5 @@
 
 - 四份 URDF 移至 `scripts/lerobot_to_kvdb/urdf/`，迁移清单的 `relocated_files`
   记录源路径、现路径与原始 SHA-256。
-- 转换命令和 `--labels-only` 均要求显式传入该目录中的 `.urdf` 文件名。
-  批量转换共用一个文件名，shell 入口可用 `--urdf` 或 `URDF` 传入。
+- 转换命令和 `--labels-only` 均要求显式传入 `.urdf` 文件名或绝对路径。
+  仅传文件名时从 `urdf/` 查找。批量转换共用一个文件，shell 入口可用 `--urdf` 或 `URDF` 传入。

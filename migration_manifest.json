@@ -16,23 +16,23 @@
     {
       "path": "scripts/run_lerobot_to_kvdb.sh",
       "source_sha256": "17c217a6f37ec62719c9f6d924949f432a0f92fb1d479fac3e520a8a271fc111",
-      "sha256": "5270afe4df9f37fd41f892ba5ae6a5b300327496e3c686683bb3aa50f0bd75ee",
+      "sha256": "bcf6ef66eb7935b1f4122891657257c660f3d8e2192652acb8f33032b89c58a5",
       "updated_on": "2026-11-18",
-      "reason": "Sequential batch conversion with automatic sibling _kvdb outputs; legacy single-input mode retained. Document explicit URDF filename selection."
+      "reason": "Sequential batch conversion with automatic sibling _kvdb outputs. Support explicit URDF selection by filename or absolute path."
     },
     {
       "path": "scripts/lerobot_to_kvdb/convert.py",
       "source_sha256": "4628d2c33569f7fdf9c88ddcde28342b4d74d71b0970b2a5dab3ebe9c92e0ac6",
-      "sha256": "01899e6801fb4fcb4126d6a0bceb574be81aec5a4257e8d58d965b2035bd855e",
+      "sha256": "515fc81efb825d55502cc283d528e7901fd299b5210ae4415d63161d4518e3ec",
       "updated_on": "2026-11-18",
-      "reason": "Require a bundled URDF filename for every conversion."
+      "reason": "Require a URDF for every conversion. Accept a bundled filename or an absolute path."
     },
     {
       "path": "scripts/lerobot_to_kvdb/README.md",
       "source_sha256": "20eba68e8eff401142838c26da9d5e5bc94fca44f1c9ebe748cb52034c1b0176",
-      "sha256": "3e5bef89e5a5fa24bcff1569c1a0224af515f4e352d7168496b1f4aaa6b2b98d",
+      "sha256": "b61e2e3c9a038c9c11d73d659b894111ba8c58bba90f6bcf76a0b0fccffbafd1",
       "updated_on": "2026-11-18",
-      "reason": "Document the required URDF filename and its directory."
+      "reason": "Document explicit URDF selection by bundled filename or absolute path."
     }
   ],
   "relocated_files": [

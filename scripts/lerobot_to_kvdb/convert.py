@@ -1448,8 +1448,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--urdf",
         required=True,
-        metavar="FILENAME.urdf",
-        help="URDF filename in the converter's urdf/ directory.",
+        metavar="URDF",
+        help="A .urdf filename from the converter's urdf/ directory or an absolute path to a .urdf file.",
     )
     parser.add_argument("--left-end-link", default=None, help="Override the left FK target link.")
     parser.add_argument("--right-end-link", default=None, help="Override the right FK target link.")
@@ -1514,13 +1514,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--log-level", default="INFO")
     args = parser.parse_args(argv)
-    urdf_name = Path(args.urdf)
-    if urdf_name.name != args.urdf or "\\" in args.urdf or urdf_name.suffix != ".urdf":
-        parser.error("argument --urdf: expected a filename ending in .urdf")
-    urdf_path = (URDF_DIR / urdf_name).resolve()
-    if urdf_path.parent != URDF_DIR or not urdf_path.is_file():
-        parser.error(f"argument --urdf: expected a file named {args.urdf!r} in {URDF_DIR}")
-    args.urdf = urdf_path
+    urdf_path = Path(args.urdf)
+    if urdf_path.suffix != ".urdf":
+        parser.error("argument --urdf: expected a .urdf filename or absolute path")
+    use_bundled_file = not urdf_path.is_absolute()
+    if use_bundled_file:
+        if urdf_path.name != args.urdf or "\\" in args.urdf:
+            parser.error("argument --urdf: expected a filename from urdf/ or an absolute path")
+        urdf_path = URDF_DIR / urdf_path
+    if not urdf_path.is_file():
+        parser.error(f"argument --urdf: expected an existing file at {urdf_path}")
+    resolved_path = urdf_path.resolve()
+    if use_bundled_file and resolved_path.parent != URDF_DIR:
+        parser.error(f"argument --urdf: expected a file inside {URDF_DIR}")
+    args.urdf = resolved_path
     return args
 
 
