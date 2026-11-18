@@ -25,7 +25,7 @@ dependencies = {file = ["requirements.txt"]}
 include = ["scripts", "scripts.lerobot_to_kvdb", "tools", "tools.dataset_viewer"]
 
 [tool.setuptools.package-data]
-"scripts.lerobot_to_kvdb" = ["*.urdf"]
+"scripts.lerobot_to_kvdb" = ["urdf/*.urdf"]
 "tools.dataset_viewer" = ["static/*", "README.md", "DESIGN.md", "THIRD_PARTY_NOTICES.md"]
 
 [tool.pytest.ini_options]

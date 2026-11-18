@@ -43,6 +43,7 @@ import pyarrow.parquet as pq
 KVDB_FILE = "data.kvdb"
 LABEL_FILE = "label.pkl"
 CONVERSION_META_FILE = "conversion_meta.json"
+URDF_DIR = Path(__file__).resolve().parent / "urdf"
 SEGMENTS_DIR = "segments"
 KVDB_CAMERAS = ["top", "left_wrist", "right_wrist"]
 O6_DIGITS = ("thumb_flex", "thumb_sway", "index", "middle", "ring", "little")
@@ -97,7 +98,6 @@ class ArmProfile:
 class RobotProfile:
     name: str
     robot_types: tuple[str, ...]
-    urdf_filename: str
     joint_unit: str
     gripper_label_source: str
     left: ArmProfile
@@ -117,7 +117,6 @@ class RobotProfile:
 ATOM_PROFILE = RobotProfile(
     name="atom",
     robot_types=("atom", "atom_follower", "bi_atom_follower"),
-    urdf_filename="P3-AtomW-HRChassis-URDF-0630.urdf",
     joint_unit="radians",
     gripper_label_source="action",
     left=ArmProfile(
@@ -176,7 +175,6 @@ ATOM_PROFILE = RobotProfile(
 OPENARM_PROFILE = RobotProfile(
     name="openarm",
     robot_types=("openarm", "openarm_follower", "bi_openarm_follower"),
-    urdf_filename="openarm_bimanual_v10.urdf",
     joint_unit="degrees",
     gripper_label_source="action",
     left=ArmProfile(
@@ -206,7 +204,6 @@ PIPERX_PROFILE = RobotProfile(
         "bi_piper_follower",
         "bi_piperx_follower",
     ),
-    urdf_filename="piperx_bimanual.urdf",
     joint_unit="degrees",
     gripper_label_source="action",
     left=ArmProfile(
@@ -441,10 +438,6 @@ class VideoSegmentEncoder:
         self.container.close()
         self.container = None
         self.stream = None
-
-
-def bundled_urdf_path(profile: RobotProfile) -> Path:
-    return Path(__file__).resolve().with_name(profile.urdf_filename)
 
 
 def resolve_robot_profile(info: dict[str, Any], requested: str) -> RobotProfile:
@@ -1418,9 +1411,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--urdf",
-        type=Path,
-        default=None,
-        help="Override the URDF selected by the robot profile.",
+        required=True,
+        metavar="FILENAME.urdf",
+        help="URDF filename in the converter's urdf/ directory.",
     )
     parser.add_argument("--left-end-link", default=None, help="Override the left FK target link.")
     parser.add_argument("--right-end-link", default=None, help="Override the right FK target link.")
@@ -1484,7 +1477,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument("--log-level", default="INFO")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    urdf_name = Path(args.urdf)
+    if urdf_name.name != args.urdf or "\\" in args.urdf or urdf_name.suffix != ".urdf":
+        parser.error("argument --urdf: expected a filename ending in .urdf")
+    urdf_path = (URDF_DIR / urdf_name).resolve()
+    if urdf_path.parent != URDF_DIR or not urdf_path.is_file():
+        parser.error(f"argument --urdf: expected a file named {args.urdf!r} in {URDF_DIR}")
+    args.urdf = urdf_path
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1501,16 +1502,12 @@ def main(argv: list[str] | None = None) -> int:
         raise FileNotFoundError(f"Missing input dataset directory: {input_dir}")
     info = load_json(input_dir / "meta" / "info.json")
     profile = resolve_robot_profile(info, args.robot)
-    urdf_path = (
-        args.urdf.expanduser().resolve() if args.urdf is not None else bundled_urdf_path(profile).resolve()
-    )
-    if not urdf_path.is_file():
-        raise FileNotFoundError(f"Missing {profile.name} URDF: {urdf_path}")
+    urdf_path = args.urdf
     layout = resolve_feature_layout(info, profile)
     left_end_link = args.left_end_link or profile.left.end_link
     right_end_link = args.right_end_link or profile.right.end_link
     fk = URDFFK(urdf_path)
-    # Resolve both chains before writing anything so a mismatched override fails safely.
+    # Validate both FK chains before writing output.
     fk.link_chain(profile.left.base_link, left_end_link)
     fk.link_chain(profile.right.base_link, right_end_link)
 

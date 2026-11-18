@@ -6,20 +6,24 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 usage() {
   cat <<'EOF'
-Usage: bash scripts/run_lerobot_to_kvdb.sh DATASET_DIR [DATASET_DIR ...] [-- CONVERTER_ARGS...]
+Usage: bash scripts/run_lerobot_to_kvdb.sh DATASET_DIR [DATASET_DIR ...] [--] --urdf FILENAME.urdf [CONVERTER_ARGS...]
+       URDF=FILENAME.urdf bash scripts/run_lerobot_to_kvdb.sh DATASET_DIR [DATASET_DIR ...] [-- CONVERTER_ARGS...]
 
-Example: 
+Example:
 PYTHON_BIN=/usr/local/bin/python bash scripts/run_lerobot_to_kvdb.sh \
   /mnt/cpfs/heping/data/private/atom_20261104_113657 \
   /mnt/cpfs/heping/data/private/atom_20261104_115614 \
-  /mnt/cpfs/heping/data/private/atom_20261104_120616
+  /mnt/cpfs/heping/data/private/atom_20261104_120616 \
+  -- --urdf P3-AtomW-HRChassis-URDF-0630.urdf
 
 Convert datasets in order; each output is a sibling named DATASET_DIR_kvdb.
+Specify a .urdf filename from scripts/lerobot_to_kvdb/urdf/ for the entire batch.
 Put shared converter options after all dataset paths (the -- separator is optional).
 Relative dataset paths are resolved from the caller's working directory.
 The batch stops on the first failure. Existing non-empty outputs require FORCE=true.
 
-Legacy single-dataset mode: INPUT_DIR=/path [OUTPUT_DIR=/path] bash scripts/run_lerobot_to_kvdb.sh
+Legacy single-dataset mode:
+  INPUT_DIR=/path [OUTPUT_DIR=/path] bash scripts/run_lerobot_to_kvdb.sh --urdf FILENAME.urdf
 Converter options: python scripts/lerobot_to_kvdb/convert.py --help
 EOF
 }

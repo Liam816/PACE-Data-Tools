@@ -1,9 +1,14 @@
 # LeRobot to KVDB conversion
 
-Run `scripts/run_lerobot_to_kvdb.sh` with `INPUT_DIR` and `OUTPUT_DIR`, or call
-`convert.py --input-dir ... --output-dir ...` directly. The robot profile resolves
-joint and gripper features by metadata names. `left_claw` and `right_claw` contain
-the action gripper targets; `joint_state` retains the measured state.
+Run `scripts/run_lerobot_to_kvdb.sh DATASET_DIR --urdf FILENAME.urdf` or
+`convert.py --input-dir ... --output-dir ... --urdf FILENAME.urdf`.
+The shell also accepts `INPUT_DIR`, `OUTPUT_DIR` and `URDF=FILENAME.urdf`.
+Choose a filename from `urdf/` next to `convert.py` for every conversion,
+including `--labels-only`.
+
+The robot profile resolves joint and gripper features by metadata names.
+`left_claw` and `right_claw` contain the action gripper targets.
+`joint_state` retains the measured state.
 
 ATOM datasets may also use 26 features: fourteen arm joints and twelve O6 raw
 hand channels. Both state and action retain every original value and ordering;
@@ -37,13 +42,11 @@ unchanged.
 
 ## ATOM P3 forward kinematics
 
-ATOM conversion defaults to the bundled `P3-AtomW-HRChassis-URDF-0630.urdf`,
-copied unchanged from `lva_ros2/configs/atom_w_p3_description/urdf/`.
-Both arms use `torso_yaw_Link` as the base; the end links are
-`left_wirst_yaw_Link` and `right_wirst_yaw_Link`. Joint inputs remain radians.
-`conversion_meta.json` records the URDF SHA-256 and exact FK frames.
-This default applies to new conversions and explicit `--labels-only` runs;
-existing converted datasets are not automatically rewritten.
+For ATOM P3, pass `--urdf P3-AtomW-HRChassis-URDF-0630.urdf`. The file was copied
+unchanged from `lva_ros2/configs/atom_w_p3_description/urdf/`.
+Both arms use `torso_yaw_Link` as the base, with `left_wirst_yaw_Link` and
+`right_wirst_yaw_Link` as the end links. Joint inputs are in radians.
+`conversion_meta.json` records the selected URDF path, SHA-256 and exact FK frames.
 
 ## Source action validation
 

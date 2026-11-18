@@ -32,6 +32,10 @@ bash scripts/view_datasets.sh DATASET_DIR
 
 ## 转换数据集
 
+每次转换都须用 `--urdf FILENAME.urdf` 指定 `scripts/lerobot_to_kvdb/urdf/` 中
+的文件名。Shell 入口也接受 `URDF=FILENAME.urdf`。同一批次共用一个 URDF，
+需要使用不同 URDF 的数据集应分开调用。
+
 传入多个数据集目录，按给定顺序逐个转换，自动输出到各自同级的 `_kvdb` 目录：
 
 ```bash
@@ -39,7 +43,8 @@ cd /mnt/cpfs/heping/QuicDataPipe
 PYTHON_BIN=/usr/local/bin/python bash scripts/run_lerobot_to_kvdb.sh \
   /mnt/cpfs/heping/data/private/atom_20261104_113657 \
   /mnt/cpfs/heping/data/private/atom_20261104_115614 \
-  /mnt/cpfs/heping/data/private/atom_20261104_120616
+  /mnt/cpfs/heping/data/private/atom_20261104_120616 \
+  -- --urdf P3-AtomW-HRChassis-URDF-0630.urdf
 ```
 
 例如输入 `.../atom_20261104_115614`，输出自动为
@@ -51,7 +56,7 @@ PYTHON_BIN=/usr/local/bin/python bash scripts/run_lerobot_to_kvdb.sh \
 
 ```bash
 bash scripts/run_lerobot_to_kvdb.sh /path/to/dataset_a /path/to/dataset_b \
-  -- --max-episodes 2
+  -- --urdf P3-AtomW-HRChassis-URDF-0630.urdf --max-episodes 2
 ```
 
 输入/输出路径由 shell 入口统一管理，公共参数中不要再传 `--input-dir` 或
@@ -62,6 +67,7 @@ bash scripts/run_lerobot_to_kvdb.sh /path/to/dataset_a /path/to/dataset_b \
 cd /mnt/cpfs/heping/QuicDataPipe
 INPUT_DIR=/absolute/path/to/lerobot_dataset \
 OUTPUT_DIR=/absolute/path/to/output_kvdb \
+URDF=P3-AtomW-HRChassis-URDF-0630.urdf \
 bash scripts/run_lerobot_to_kvdb.sh
 ```
 
@@ -70,7 +76,7 @@ bash scripts/run_lerobot_to_kvdb.sh
 ```bash
 INPUT_DIR=/absolute/path/to/lerobot_dataset \
 OUTPUT_DIR=/absolute/path/to/smoke_kvdb \
-bash scripts/run_lerobot_to_kvdb.sh --max-episodes 2
+bash scripts/run_lerobot_to_kvdb.sh --urdf P3-AtomW-HRChassis-URDF-0630.urdf --max-episodes 2
 ```
 
 也可直接调用 Python（无需安装项目），或使用安装后的命令：
@@ -79,7 +85,8 @@ bash scripts/run_lerobot_to_kvdb.sh --max-episodes 2
 python scripts/lerobot_to_kvdb/convert.py --help
 python scripts/lerobot_to_kvdb/convert.py \
   --input-dir /absolute/path/to/lerobot_dataset \
-  --output-dir /absolute/path/to/output_kvdb
+  --output-dir /absolute/path/to/output_kvdb \
+  --urdf P3-AtomW-HRChassis-URDF-0630.urdf
 quicdatapipe-lerobot-to-kvdb --help
 ```
 
@@ -101,12 +108,10 @@ PiperX / `bi_piper_native` 自动支持以下两套命名，无需每次传 `--c
 
 两套命名都完整存在时，优先使用原 PiperX 的 `*_cam` 字段；不会混用不完整的两套命名。
 ATOM 继续使用 `top/left_wrist/right_wrist`，OpenArm 继续使用 `head/left/right`。
-例如 Piper native 和 ATOM 数据集可直接混合批量转换，由各自的机器人配置自动选择相机：
+例如将 Piper native 数据集交给 PiperX 配置自动选择相机：
 
 ```bash
-PYTHON_BIN=/usr/local/bin/python bash scripts/run_lerobot_to_kvdb.sh \
-  /path/to/piper_native_dataset \
-  /path/to/atom_dataset
+bash scripts/run_lerobot_to_kvdb.sh /path/to/piper_native_dataset --urdf piperx_bimanual.urdf
 ```
 
 自定义命名仍可显式传入三条 `--camera-map lerobot_key=kvdb_camera`，优先于自动匹配；
@@ -114,14 +119,15 @@ PYTHON_BIN=/usr/local/bin/python bash scripts/run_lerobot_to_kvdb.sh \
 报错会列出支持的字段集合和数据集现有的视频字段。实际映射写入 `conversion_meta.json`。
 这项兼容只选择相机字段，不改变机器人关节单位、URDF 或标签策略。
 
-### 兼容原 shell 默认值
+### Shell 环境变量
 
 | 环境变量 | 默认值 / 作用 |
 | --- | --- |
 | `PYTHON_BIN` | `python` |
 | `INPUT_DIR` | 没有命令行路径时，作为单个输入；不再使用旧硬编码目录 |
 | `OUTPUT_DIR` | 仅用于旧的 `INPUT_DIR` 单目录模式；默认仍为同级 `_kvdb`；命令行路径模式自动生成输出 |
-| `ROBOT` / `URDF` | `auto` / 使用对应内置 URDF |
+| `ROBOT` | `auto` |
+| `URDF` | 用环境变量指定 URDF 文件名，也可通过 `--urdf` 指定 |
 | `CODEC` / `CRF` / `GOP` / `PRESET` | `libx264` / `18` / `15` / `veryfast` |
 | `FORCE` | `false`；设为 `true` 允许覆盖非空输出目录 |
 | `NO_SEGMENTS` | `true`；打包后删除中间视频分段 |
@@ -138,7 +144,7 @@ PYTHON_BIN=/usr/local/bin/python bash scripts/run_lerobot_to_kvdb.sh \
 INPUT_DIR=/absolute/path/to/lerobot_dataset \
 OUTPUT_DIR=/absolute/path/to/existing_kvdb \
 NO_SEGMENTS=false \
-bash scripts/run_lerobot_to_kvdb.sh --labels-only
+bash scripts/run_lerobot_to_kvdb.sh --urdf P3-AtomW-HRChassis-URDF-0630.urdf --labels-only
 ```
 
 `--labels-only` 不能和 `--force`、`--no-segments` 同用，因此 shell 入口需要

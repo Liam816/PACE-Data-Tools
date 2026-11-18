@@ -67,3 +67,10 @@
 - 完整回归 74 项通过；真实 10 组数据集的首末 20 条轨迹、60 个相机末帧读通；
   浏览器验证跳帧、播放、26 维手部、深浅主题及移动端，离线安装包验证通过。
   详细范围见 `tools/dataset_viewer/VALIDATION.md`。tests 继续按既有规则留在本地、不纳入 Git。
+
+## 2026-11-18：显式指定 URDF 文件
+
+- 四份 URDF 移至 `scripts/lerobot_to_kvdb/urdf/`，迁移清单的 `relocated_files`
+  记录源路径、现路径与原始 SHA-256。
+- 转换命令和 `--labels-only` 均要求显式传入该目录中的 `.urdf` 文件名。
+  批量转换共用一个文件名，shell 入口可用 `--urdf` 或 `URDF` 传入。
