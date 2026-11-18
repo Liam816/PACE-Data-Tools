@@ -29,7 +29,7 @@ import struct
 import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +44,7 @@ KVDB_FILE = "data.kvdb"
 LABEL_FILE = "label.pkl"
 CONVERSION_META_FILE = "conversion_meta.json"
 URDF_DIR = Path(__file__).resolve().parent / "urdf"
+PIPER_LINK6_URDF = "piperx_bimanual_gyh.urdf"
 SEGMENTS_DIR = "segments"
 KVDB_CAMERAS = ["top", "left_wrist", "right_wrist"]
 O6_DIGITS = ("thumb_flex", "thumb_sway", "index", "middle", "ring", "little")
@@ -198,6 +199,12 @@ OPENARM_PROFILE = RobotProfile(
     },
 )
 
+PIPER_NATIVE_CAMERA_MAP = {
+    "observation.images.head": "top",
+    "observation.images.left_wrist": "left_wrist",
+    "observation.images.right_wrist": "right_wrist",
+}
+
 PIPERX_PROFILE = RobotProfile(
     name="piperx",
     robot_types=(
@@ -225,13 +232,29 @@ PIPERX_PROFILE = RobotProfile(
         "observation.images.left_cam": "left_wrist",
         "observation.images.right_cam": "right_wrist",
     },
-    camera_map_alternatives=(
-        {
-            "observation.images.head": "top",
-            "observation.images.left_wrist": "left_wrist",
-            "observation.images.right_wrist": "right_wrist",
-        },
+    camera_map_alternatives=(PIPER_NATIVE_CAMERA_MAP,),
+)
+
+# Both profiles read the same recorder fields. The URDF selects the FK chain.
+# 两份配置读取相同的录制字段，所选 URDF 决定使用哪条正运动学链。
+PIPER_LINK6_PROFILE = replace(
+    PIPERX_PROFILE,
+    name="piper",
+    robot_types=("bi_piper_native",),
+    left=replace(
+        PIPERX_PROFILE.left,
+        urdf_joint_names=tuple(f"left_joint{index}" for index in range(1, 7)),
+        base_link="world",
+        end_link="left_Link6",
     ),
+    right=replace(
+        PIPERX_PROFILE.right,
+        urdf_joint_names=tuple(f"right_joint{index}" for index in range(1, 7)),
+        base_link="world",
+        end_link="right_Link6",
+    ),
+    camera_map=PIPER_NATIVE_CAMERA_MAP,
+    camera_map_alternatives=(),
 )
 
 ROBOT_PROFILES = {profile.name: profile for profile in (ATOM_PROFILE, OPENARM_PROFILE, PIPERX_PROFILE)}
@@ -440,10 +463,18 @@ class VideoSegmentEncoder:
         self.stream = None
 
 
-def resolve_robot_profile(info: dict[str, Any], requested: str) -> RobotProfile:
+def resolve_robot_profile(
+    info: dict[str, Any], requested: str, *, urdf_path: Path | None = None
+) -> RobotProfile:
+    robot_type = str(info.get("robot_type", "")).strip().lower()
+    if urdf_path is not None and urdf_path.name == PIPER_LINK6_URDF:
+        if requested not in ("auto", "piperx"):
+            raise ValueError(f"{PIPER_LINK6_URDF} requires --robot auto or piperx")
+        if robot_type not in PIPER_LINK6_PROFILE.robot_types:
+            raise ValueError(f"{PIPER_LINK6_URDF} requires bi_piper_native data, got {robot_type!r}")
+        return PIPER_LINK6_PROFILE
     if requested != "auto":
         return ROBOT_PROFILES[requested]
-    robot_type = str(info.get("robot_type", "")).strip().lower()
     for profile in ROBOT_PROFILES.values():
         if robot_type in profile.robot_types:
             return profile
@@ -1036,6 +1067,11 @@ def write_conversion_metadata(
         "source_action_check": action_state_summary,
         "camera_map": camera_map,
     }
+    if profile is PIPER_LINK6_PROFILE:
+        # Native gripper goals are millimeters and FK ends directly at Link6.
+        # 原生夹爪目标以毫米记录，FK 直接取 Link6，不再叠加工具偏移。
+        metadata["pose_labels"].update(gripper_unit="millimeters", tcp_offset_applied=False)
+
     state_names = info.get("features", {}).get("observation.state", {}).get("names") or []
     if profile.name == "atom" and any(
         isinstance(name, str) and name.startswith(("left_hand.", "right_hand.")) for name in state_names
@@ -1501,15 +1537,21 @@ def main(argv: list[str] | None = None) -> int:
     if not input_dir.is_dir():
         raise FileNotFoundError(f"Missing input dataset directory: {input_dir}")
     info = load_json(input_dir / "meta" / "info.json")
-    profile = resolve_robot_profile(info, args.robot)
     urdf_path = args.urdf
+    profile = resolve_robot_profile(info, args.robot, urdf_path=urdf_path)
     layout = resolve_feature_layout(info, profile)
     left_end_link = args.left_end_link or profile.left.end_link
     right_end_link = args.right_end_link or profile.right.end_link
     fk = URDFFK(urdf_path)
     # Validate both FK chains before writing output.
-    fk.link_chain(profile.left.base_link, left_end_link)
-    fk.link_chain(profile.right.base_link, right_end_link)
+    for arm, end_link in ((profile.left, left_end_link), (profile.right, right_end_link)):
+        if profile is PIPER_LINK6_PROFILE and end_link != arm.end_link:
+            raise ValueError(f"Piper Link6 requires the wrist end link {arm.end_link}, got {end_link!r}")
+        chain = fk.link_chain(arm.base_link, end_link)
+        if profile is PIPER_LINK6_PROFILE:
+            names = tuple(joint.name for joint in chain if joint.joint_type != "fixed")
+            if names != arm.urdf_joint_names:
+                raise ValueError(f"URDF joint chain {names} != Piper Link6 profile {arm.urdf_joint_names}")
 
     episodes = load_episode_metadata(input_dir)
     if args.max_episodes is not None:

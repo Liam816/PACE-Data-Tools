@@ -18,10 +18,39 @@ action target, not a reduction of the whole hand. Conversion metadata records
 these feature names and the complete layouts. Source action checks cover all
 twelve hand channels, excluding individually held channels as described below.
 
+## Piper native Link6 and PiperX
+
+Choose `piperx_bimanual_gyh.urdf` for recordings with `robot_type=bi_piper_native`
+when converting to the dashboard wrist contract.
+
+```bash
+bash scripts/run_lerobot_to_kvdb.sh /path/to/lerobot_dataset --urdf piperx_bimanual_gyh.urdf
+```
+
+The selected filename chooses the `piper` profile with either `--robot auto`
+(the default) or `--robot piperx`. The input `{side}_joint_{i}.pos` fields are
+in degrees and drive `{side}_joint{i}` in the URDF. FK is evaluated from `world`
+to `left_Link6` and `right_Link6`. The action gripper values are in millimeters.
+`conversion_meta.json` records the selected geometry and declares
+`pose_labels.gripper_unit: millimeters` and `pose_labels.tcp_offset_applied: false`
+for QuicDeploy. The profile checks the wrist frames and joint order before
+writing output.
+
+Use `piperx_bimanual.urdf` for the existing PiperX EE contract. Its FK uses
+`piperx_dual_root → *_ee_link` and `{side}_joint_{i}`. Both profiles use the
+same success, intervention, and source action checks.
+
+Validation used 51 b1 episodes (8,662 frames) and 100 b2 episodes (18,432
+frames) from Piper native recordings. All 12 numeric label fields, frame indices
+and success labels matched the dashboard conversions. The 453 camera clips
+matched their label lengths and 30 Hz timestamps. QuicDeploy accepted the
+generated metadata for both individual datasets and the combined sources.
+
 ## Automatic camera mapping
 
-PiperX profiles, including auto-detected `bi_piper_native`, accept either complete
-camera set below. Source fields use the `observation.images.` prefix.
+The PiperX EE profile accepts either complete camera set below. The Link6
+profile defaults to the Piper native set. Source fields use the
+`observation.images.` prefix.
 
 | KVDB camera | Original PiperX field | Piper native field |
 | --- | --- | --- |
@@ -29,8 +58,8 @@ camera set below. Source fields use the `observation.images.` prefix.
 | `left_wrist` | `left_cam` | `left_wrist` |
 | `right_wrist` | `right_cam` | `right_wrist` |
 
-The original `*_cam` set takes precedence when both sets are complete. Partial
-sets are not combined. ATOM retains `top/left_wrist/right_wrist`; OpenArm retains
+For PiperX EE, the original `*_cam` set takes precedence when both sets are
+complete. ATOM uses `top/left_wrist/right_wrist` and OpenArm uses
 `head/left/right`. These defaults apply to both shell and Python entry points.
 
 Three explicit `--camera-map lerobot_key=kvdb_camera` options override automatic

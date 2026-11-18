@@ -94,11 +94,24 @@ quicdatapipe-lerobot-to-kvdb --help
 虚拟环境/Conda 环境或显式 `PYTHON_BIN`；都未设置时自动使用项目 `.venv`（若存在），
 最后使用 PATH 中的 `python`。不再使用 Evo-RL 的专属虚拟环境或注入其 `src` 路径。
 
+### Piper native Link6 转换
+
+从 dashboard 录制的 `bi_piper_native` 数据可选择与 dashboard 一致的腕部坐标。
+
+```bash
+bash scripts/run_lerobot_to_kvdb.sh /path/to/piper_native_dataset --urdf piperx_bimanual_gyh.urdf
+```
+
+该 URDF 选择 `piper` profile，使用 `world → left_Link6 / right_Link6`。录制字段
+`{side}_joint_{i}.pos` 按度数读取，映射到 URDF 的 `{side}_joint{i}`。
+`conversion_meta.json` 记录夹爪单位 `millimeters`、`tcp_offset_applied: false` 以及实际 URDF 哈希。
+选择 `piperx_bimanual.urdf` 时仍使用 PiperX 的 `piperx_dual_root → *_ee_link`。
+
 ### 相机命名自动兼容
 
 转换器按机器人配置在 `meta/info.json` 的 `features` 中匹配完整的三路相机。
-PiperX / `bi_piper_native` 自动支持以下两套命名，无需每次传 `--camera-map`。
-下表中的源字段统一以 `observation.images.` 为前缀：
+PiperX profile 支持以下两套命名，Link6 profile 默认使用 Piper native 一列。
+下表中的源字段统一以 `observation.images.` 为前缀。
 
 | KVDB 输出相机 | 原 PiperX 命名 | Piper native 命名 |
 | --- | --- | --- |
@@ -106,7 +119,7 @@ PiperX / `bi_piper_native` 自动支持以下两套命名，无需每次传 `--c
 | `left_wrist` | `left_cam` | `left_wrist` |
 | `right_wrist` | `right_cam` | `right_wrist` |
 
-两套命名都完整存在时，优先使用原 PiperX 的 `*_cam` 字段；不会混用不完整的两套命名。
+PiperX profile 在两套命名都完整时优先使用原 PiperX 的 `*_cam` 字段。
 ATOM 继续使用 `top/left_wrist/right_wrist`，OpenArm 继续使用 `head/left/right`。
 例如将 Piper native 数据集交给 PiperX 配置自动选择相机：
 
