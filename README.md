@@ -194,6 +194,22 @@ bash scripts/delete_kvdb_episode.sh "/path/to/dataset_kvdb" 5
 `dataset_without_ep0005_kvdb`，并重排剩余 episode 的编号。
 加 `--output-dir NEW_DIR` 可指定输出目录。
 
+## 给 KVDB 每帧添加字段
+
+在仓库根目录使用已安装项目依赖的 Python 环境运行。
+
+```bash
+python scripts/add_kvdb_frame_field.py "/path/to/dataset_kvdb" --extra-key object_id:0
+```
+
+`--extra-key` 在第一个 `:` 处分隔字段名和默认值。`0`、`1`、`-3` 这类十进制整数
+会解析为 Python `int`，其他值保留为字符串。值包含空格时，给整个参数值加引号，
+例如 `--extra-key "note:yellow bottle"`。
+
+脚本在 `label.pkl` 的每个 episode 的所有 `pose` 行写入该字段，保留原标签的 LZ4
+压缩或普通 pickle 格式。每次实际写入会在同一目录保留 `label.pkl.bak.*`，再原子替换
+标签文件。已有字段的值和类型都相同就跳过该帧，出现冲突时整次编辑报错。
+
 ## 验证
 
 ```bash
