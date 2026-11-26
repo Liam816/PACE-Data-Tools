@@ -1,1 +1,1 @@
-"""Standalone QuicDataPipe tools."""
+"""Standalone PACE-Data-Tools tools."""

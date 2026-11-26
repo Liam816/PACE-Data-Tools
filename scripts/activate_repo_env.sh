@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Use an explicitly selected environment, the project's .venv, or the active
-# Python environment. QuicDataPipe does not import code from Evo-RL.
+# Python environment. PACE-Data-Tools does not import code from Evo-RL.
 if [[ -z "${REPO_ROOT:-}" ]]; then
   REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fi

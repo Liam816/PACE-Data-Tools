@@ -6,12 +6,14 @@
 bash scripts/view_datasets.sh /mnt/cpfs/heping/data/private
 ```
 
+安装项目后，也可以从任意目录运行 `pace-data-tools-view DATASET_DIR`。
+
 终端出现 `Ready: http://127.0.0.1:8877` 后，用浏览器打开该地址。Ctrl+C 停止。
 脚本自动选择项目/当前 Python 环境，沿用现有五项转换依赖；无需 npm、模型、CUDA、
-前端编译、预生成报告或后台进程管理。服务器当前 `/usr/local/bin/python` 已有全部依赖：
+前端编译、预生成报告或后台进程管理。可用 `PYTHON_BIN` 指定已安装依赖的解释器：
 
 ```bash
-PYTHON_BIN=/usr/local/bin/python bash scripts/view_datasets.sh /mnt/cpfs/heping/data/private
+PYTHON_BIN=/path/to/venv/bin/python bash scripts/view_datasets.sh /mnt/cpfs/heping/data/private
 ```
 
 ## 从自己的电脑访问远端服务器
@@ -20,7 +22,7 @@ PYTHON_BIN=/usr/local/bin/python bash scripts/view_datasets.sh /mnt/cpfs/heping/
 
 ```bash
 ssh -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes \
-  -i ~/.ssh/heping6580_ed_pai -p 8096 \
+  -i ~/.ssh/heping6580_ed_pai -p 8097 \
   -L 8877:127.0.0.1:8877 root@dsw.quicrobot.xyz
 ```
 

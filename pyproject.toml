@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "quicdatapipe"
+name = "PACE-Data-Tools"
 version = "0.1.0"
 description = "Standalone LeRobot v3 to KVDB conversion tools"
 readme = "README.md"
@@ -15,8 +15,8 @@ dynamic = ["dependencies"]
 test = ["pytest>=8,<10"]
 
 [project.scripts]
-quicdatapipe-lerobot-to-kvdb = "scripts.lerobot_to_kvdb.convert:main"
-quicdatapipe-view = "tools.dataset_viewer.server:main"
+pace-data-tools-lerobot-to-kvdb = "scripts.lerobot_to_kvdb.convert:main"
+pace-data-tools-view = "tools.dataset_viewer.server:main"
 
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}

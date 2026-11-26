@@ -861,13 +861,13 @@ function themeChanged() {
   if (theme === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
   try {
-    localStorage.setItem("quicdatapipe-theme", theme);
+    localStorage.setItem("pace-data-tools-theme", theme);
   } catch (_) {}
   renderTraces();
   renderStats();
 }
 try {
-  const theme = localStorage.getItem("quicdatapipe-theme");
+  const theme = localStorage.getItem("pace-data-tools-theme");
   if (["light", "dark"].includes(theme)) {
     $("theme").value = theme;
     document.documentElement.dataset.theme = theme;

@@ -2,7 +2,7 @@
 
 - 日期：2026-11-04（Asia/Shanghai）。
 - 来源：`/mnt/cpfs/heping/Evo-RL/scripts/run_lerobot_to_kvdb.sh`。
-- 目标：`/mnt/cpfs/heping/QuicDataPipe`。
+- 当前项目目录：`/mnt/cpfs/heping/PACE-Data-Tools`。
 - 原项目保持不变；没有迁移数据集、视频、缓存或完整 LeRobot 仓库。
 - 首次迁移时，shell 入口、转换器、4 份 URDF、转换说明、包初始化文件和 LICENSE 逐字节复制。
   SHA-256 记录在 `migration_manifest.json`。
@@ -27,7 +27,7 @@
 - 三种机器人均从新 shell 入口执行 `NO_SEGMENTS=false ... --labels-only` 成功，
   标签仍与原项目结果逐字节一致，`data.kvdb` 校验和保持不变。
 - 无网络构建 wheel，在临时虚拟环境以 `--no-deps --no-index` 安装，脱离项目目录且
-  移除 PYTHONPATH 后验证命令 `quicdatapipe-lerobot-to-kvdb --help` 成功。
+  移除 PYTHONPATH 后验证转换命令的 `--help` 成功。该命令现名为 `pace-data-tools-lerobot-to-kvdb`。
   wheel 中转换器/全部 URDF 的校验和正确；安装后三个机器人配置均可加载 URDF 并解析 FK。
   该临时环境复用服务器已安装的第三方运行依赖，没有修改全局 Python 环境。
 - 原项目 git 状态与迁移前一致：只有原先存在的三个 website GIF 修改，本次未更改原项目。
@@ -63,7 +63,7 @@
   复用现有五项运行依赖，前端无构建步骤与外部 CDN，不依赖 QuicForge 的 Python 包。
 - 参考 QuicForge tools/data 的中性灰工作台、相机联动与图表；本地捆绑其 Phosphor
   Regular 图标并保留 MIT 许可。完整保留原状态/动作名称与顺序，旧 KVDB 可回退到 EEF 字段。
-- 更新可安装命令 `quicdatapipe-view` 和静态资源打包；原转换器、URDF 与批量转换脚本保持不变。
+- 更新查看器命令（现名为 `pace-data-tools-view`）和静态资源打包；原转换器、URDF 与批量转换脚本保持不变。
 - 完整回归 74 项通过；真实 10 组数据集的首末 20 条轨迹、60 个相机末帧读通；
   浏览器验证跳帧、播放、26 维手部、深浅主题及移动端，离线安装包验证通过。
   详细范围见 `tools/dataset_viewer/VALIDATION.md`。tests 继续按既有规则留在本地、不纳入 Git。

@@ -184,7 +184,7 @@ def main(argv=None):
         return 1
     port = server.server_address[1]
     display_host = '127.0.0.1' if args.host in ['0.0.0.0','127.0.0.1'] else args.host
-    print(f'QuicDataPipe Dataset Viewer\nRoot: {server.store.root}\nDatasets: {len(server.store.refs)}'
+    print(f'PACE-Data-Tools Dataset Viewer\nRoot: {server.store.root}\nDatasets: {len(server.store.refs)}'
           f'\nReady: http://{display_host}:{port}\nStop: Ctrl+C',flush=True)
     if os.environ.get('SSH_CONNECTION'):
         print(f'Remote server: forward localhost:{port} through your SSH connection to open it in your browser.',flush=True)

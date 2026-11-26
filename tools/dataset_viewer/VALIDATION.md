@@ -16,7 +16,7 @@
   通过浏览器核对直方图位置和宽度。
 - 布局：1440px 桌面和 375px 移动端；窄屏 document.scrollWidth=innerWidth=375，
   没有页面横向溢出。三相机图像均为 640×480；顺序为左腕、顶部、右腕。
-- 安装：离线 wheel 构建、临时环境安装、脱离源码目录的 `quicdatapipe-view --help`
+- 安装：离线 wheel 构建、临时环境安装、在源码目录外验证查看器的 `--help`（现命令为 `pace-data-tools-view`）
   通过，四份静态资产和 Phosphor 图标许可均包含且字节一致。
 
 验证服务仅用于临时检查；正式使用由 `scripts/view_datasets.sh DATASET_DIR` 启动。

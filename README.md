@@ -1,4 +1,4 @@
-# QuicDataPipe
+# PACE-Data-Tools
 
 独立的 LeRobot v3 → KVDB 转换工具，从 Evo-RL 迁入。不需要安装 Evo-RL、
 LeRobot、PyTorch 或 ROS。内置 URDF 支持 ATOM、OpenArm、
@@ -9,7 +9,7 @@ PiperX 的机器人类型自动识别、FK、三路视频、标签与输出校�
 需要 Python 3.10+；迁移验证环境为 Python 3.11.11。推荐隔离安装：
 
 ```bash
-cd /mnt/cpfs/heping/QuicDataPipe
+cd /mnt/cpfs/heping/PACE-Data-Tools
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[test]'
@@ -17,7 +17,7 @@ python -m pip install -e '.[test]'
 
 也可直接在已激活的环境中 `python -m pip install -r requirements.txt`，通过
 shell 或 Python 脚本运行。视频读写使用 PyAV；环境必须提供可用的 `libx264`
-编码器。服务器当前环境已具备所有转换与测试依赖。
+编码器。
 
 ## dataset_viewer
 
@@ -25,6 +25,7 @@ shell 或 Python 脚本运行。视频读写使用 PyAV；环境必须提供可�
 bash scripts/view_datasets.sh DATASET_DIR
 ```
 
+安装项目后，也可从任意目录运行 `pace-data-tools-view DATASET_DIR`。
 `DATASET_DIR` 可为单个数据集或父目录，自动识别 LeRobot / KVDB。
 浏览器访问 `http://127.0.0.1:8877`，Ctrl+C 停止。
 远程 SSH 登录时加 `-L 8877:127.0.0.1:8877`。
@@ -40,7 +41,7 @@ bash scripts/view_datasets.sh DATASET_DIR
 传入多个数据集目录，按给定顺序逐个转换，自动输出到各自同级的 `_kvdb` 目录：
 
 ```bash
-cd /mnt/cpfs/heping/QuicDataPipe
+cd /mnt/cpfs/heping/PACE-Data-Tools
 PYTHON_BIN=/usr/local/bin/python bash scripts/run_lerobot_to_kvdb.sh \
   /mnt/cpfs/heping/data/private/atom_20261104_113657 \
   /mnt/cpfs/heping/data/private/atom_20261104_115614 \
@@ -65,7 +66,7 @@ bash scripts/run_lerobot_to_kvdb.sh /path/to/dataset_a /path/to/dataset_b \
 没有传入路径时，继续兼容原来的单目录环境变量接口：
 
 ```bash
-cd /mnt/cpfs/heping/QuicDataPipe
+cd /mnt/cpfs/heping/PACE-Data-Tools
 INPUT_DIR=/absolute/path/to/lerobot_dataset \
 OUTPUT_DIR=/absolute/path/to/output_kvdb \
 URDF=P3-AtomW-HRChassis-URDF-0630.urdf \
@@ -88,7 +89,7 @@ python scripts/lerobot_to_kvdb/convert.py \
   --input-dir /absolute/path/to/lerobot_dataset \
   --output-dir /absolute/path/to/output_kvdb \
   --urdf P3-AtomW-HRChassis-URDF-0630.urdf
-quicdatapipe-lerobot-to-kvdb --help
+pace-data-tools-lerobot-to-kvdb --help
 ```
 
 环境选择：显式设置 `REPO_ENV_DIR=/path/to/venv` 会激活该环境；否则沿用当前

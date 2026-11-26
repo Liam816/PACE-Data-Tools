@@ -1,1 +1,1 @@
-"""QuicDataPipe command entry points."""
+"""PACE-Data-Tools command entry points."""
