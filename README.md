@@ -185,7 +185,28 @@ rollout/接管数据应使用 `--missing-is-success error --missing-is-intervent
 
 转换细节保留在 [原转换说明](scripts/lerobot_to_kvdb/README.md)。
 
-## 删除 KVDB episode
+## 删除 KVDB episode 或帧区间
+
+episode 和帧均从 0 开始，区间包含两端。可以重复传入 `--frames`，也可以用单个编号删除一帧。
+
+```bash
+# 删除 episode 5 的第 10 到 20 帧，以及第 48 帧
+bash scripts/delete_kvdb_frames.sh "/path/to/dataset_kvdb" --episode 5 --frames 10:20 --frames 48
+
+# 在每个 episode 都删除第 0 到 9 帧
+bash scripts/delete_kvdb_frames.sh "/path/to/dataset_kvdb" --all --frames 0:9
+
+# 删除全部 episode，生成空的 KVDB 数据集
+bash scripts/delete_kvdb_frames.sh "/path/to/dataset_kvdb" --all
+```
+
+脚本在源目录旁创建新数据集，也可以用 `--output-dir NEW_DIR` 指定新目录。
+它按同一批帧号裁剪各相机视频和逐帧标签，保留 episode 的成功标签，并将保留帧从 0 连续编号。
+被裁剪的相机视频会重新编码。
+多个区间都按输入数据集的帧号解释。任一区间越界时整次失败。
+如果区间覆盖某个 episode 的全部帧，则移除该 episode，并从 0 重排剩余 episode 的编号。
+
+删除单个完整 episode 时可省略 `--frames`，或者继续使用原脚本：
 
 ```bash
 bash scripts/delete_kvdb_episode.sh "/path/to/dataset_kvdb" 5

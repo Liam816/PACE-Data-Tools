@@ -30,6 +30,7 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -412,7 +413,7 @@ class VideoSegmentEncoder:
         self,
         output_path: Path,
         *,
-        fps: int,
+        fps: int | Fraction,
         codec: str,
         crf: int,
         gop: int,
