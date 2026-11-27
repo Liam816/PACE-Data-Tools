@@ -114,6 +114,52 @@ function metric(label, value, note) {
   return block;
 }
 
+function framePercentile(sortedFrames, percent) {
+  const rank = (sortedFrames.length - 1) * percent;
+  const lower = sortedFrames[Math.floor(rank / 100)];
+  const upper = sortedFrames[Math.ceil(rank / 100)];
+  return lower + (upper - lower) * (rank % 100) / 100;
+}
+
+function outlierGroup(label, threshold, episodes) {
+  const group = node("div");
+  group.append(node("div", `${label}（${number(threshold, 2)} 帧）· ${episodes.length} 条`, "metric-label"));
+  const list = node("div", "", "outlier-list");
+  for (const episode of episodes) {
+    const button = node("button", `#${episode.id} · ${number(episode.frames, 0)} 帧`);
+    button.type = "button";
+    button.setAttribute("aria-label", `查看 Episode ${episode.id}，${episode.frames} 帧`);
+    button.addEventListener("click", () => {
+      selectEpisode(episode.id);
+      $("explorer").scrollIntoView({ block: "start" });
+    });
+    list.append(button);
+  }
+  group.append(list);
+  return group;
+}
+
+function renderDatasetMetrics(data) {
+  const lengths = data.episodes.map((episode) => episode.frames).sort((a, b) => a - b);
+  const total = lengths.reduce((sum, frames) => sum + frames, 0);
+  $("metrics").replaceChildren(
+    metric("Episode", number(lengths.length, 0), "索引条目"),
+    metric("帧数", number(total, 0), "所有 episode 长度之和"),
+    metric("平均帧数", lengths.length ? number(total / lengths.length, 2) : "—", "帧 / episode"),
+    metric("中位数帧数", lengths.length ? number(framePercentile(lengths, 50), 1) : "—", "P50"),
+    metric("采样率", number(data.fps, 2), "Hz · 详见数据口径"),
+    metric("状态 / 动作", "…", "选择 episode 后读取"),
+  );
+  $("length-outliers").hidden = !lengths.length;
+  if (!lengths.length) return;
+  const p05 = framePercentile(lengths, 5);
+  const p95 = framePercentile(lengths, 95);
+  $("length-outlier-groups").replaceChildren(
+    outlierGroup("低于 P05", p05, data.episodes.filter((e) => e.frames < p05)),
+    outlierGroup("高于 P95", p95, data.episodes.filter((e) => e.frames > p95)),
+  );
+}
+
 function renderCatalog() {
   const search = $("dataset-search").value.toLowerCase(),
     format = $("format-filter").value;
@@ -201,10 +247,13 @@ async function selectDataset(
   $("metrics").replaceChildren(
     metric("Episode", "…", "正在读取索引"),
     metric("帧数", "…", "元数据"),
+    metric("平均帧数", "…", "帧 / episode"),
+    metric("中位数帧数", "…", "P50"),
     metric("采样率", "…", "Hz"),
     metric("状态 / 动作", "…", "维度"),
   );
   $("dataset-notes").hidden = true;
+  $("length-outliers").hidden = true;
   $("dataset-issues").replaceChildren();
   error("episode-error", "");
   $("quality-count").textContent = "等待检查";
@@ -216,13 +265,7 @@ async function selectDataset(
     if (token !== S.datasetToken) return;
     S.dataset = data;
     renderCatalog();
-    const frames = data.episodes.reduce((sum, e) => sum + e.frames, 0);
-    $("metrics").replaceChildren(
-      metric("Episode", number(data.episodes.length, 0), "索引条目"),
-      metric("帧数", number(frames, 0), "所有 episode 长度之和"),
-      metric("采样率", number(data.fps, 2), "Hz · 详见数据口径"),
-      metric("状态 / 动作", "…", "选择 episode 后读取"),
-    );
+    renderDatasetMetrics(data);
     $("dataset-notes").replaceChildren(
       ...data.notes.map((text) => node("p", text)),
     );
