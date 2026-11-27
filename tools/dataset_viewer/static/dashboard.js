@@ -201,7 +201,10 @@ async function loadCatalog(refresh = false) {
   $("connection").textContent = "正在扫描";
   try {
     S.catalog = await request("/api/catalog" + (refresh ? "?refresh=1" : ""));
-    $("root-path").textContent = S.catalog.root;
+    const roots = S.catalog.roots;
+    const rootPath = $("root-path");
+    rootPath.textContent = roots.length === 1 ? roots[0] : `${roots.length} 个扫描目录`;
+    rootPath.title = roots.join("\n");
     renderCatalog();
     $("connection").textContent =
       `${S.catalog.datasets.length} 个数据集 · 按需检查`;

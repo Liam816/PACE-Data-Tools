@@ -25,7 +25,11 @@ STATIC = Path(__file__).with_name('static')
 
 class Store:
     def __init__(self, root, depth=6):
-        self.root = Path(root).expanduser().resolve()
+        roots = (root,) if isinstance(root, (str, os.PathLike)) else root
+        self.roots = tuple(dict.fromkeys(Path(path).expanduser().resolve() for path in roots))
+        if not self.roots:
+            raise ValueError('At least one dataset directory is required')
+        self.root = self.roots[0]
         self.depth = depth
         self.lock = threading.RLock()
         self.adapters, self.episodes = OrderedDict(), OrderedDict()
@@ -33,14 +37,20 @@ class Store:
         self.refresh()
 
     def refresh(self):
+        refs, errors = {}, []
+        for root in self.roots:
+            root_refs, root_errors = discover(root, self.depth)
+            for ref in root_refs:
+                refs.setdefault(ref.id, ref)
+            errors.extend(root_errors)
         self.media.close()
         self.adapters.clear()
         self.episodes.clear()
-        refs, self.discovery_errors = discover(self.root, self.depth)
-        self.refs = {ref.id: ref for ref in refs}
+        self.refs, self.discovery_errors = refs, errors
 
     def catalog(self):
-        return dict(root=str(self.root), datasets=[ref.summary() for ref in self.refs.values()],
+        return dict(root=str(self.root), roots=[str(root) for root in self.roots],
+                    datasets=[ref.summary() for ref in self.refs.values()],
                     errors=self.discovery_errors, max_depth=self.depth)
 
     def adapter(self, identity):
@@ -117,7 +127,9 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.store.lock:
                 store = self.server.store
                 if parsed.path == '/api/health':
-                    return self.json(dict(ok=True, root=str(store.root), datasets=len(store.refs)))
+                    return self.json(dict(ok=True, root=str(store.root),
+                                          roots=[str(root) for root in store.roots],
+                                          datasets=len(store.refs)))
                 if parsed.path == '/api/catalog':
                     if query.get('refresh') == ['1']: store.refresh()
                     return self.json(store.catalog())
@@ -170,7 +182,8 @@ def make_server(root, host='127.0.0.1', port=8877, depth=6):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Inspect LeRobot and KVDB datasets in one local web page.')
-    parser.add_argument('dataset_dir', type=Path, help='One dataset, or a directory containing datasets.')
+    parser.add_argument('dataset_dir', nargs='+', type=Path, metavar='DATASET_DIR',
+                        help='One or more datasets or directories containing datasets.')
     parser.add_argument('--host',default=os.environ.get('VIEWER_HOST','127.0.0.1'))
     parser.add_argument('--port',type=int,default=int(os.environ.get('VIEWER_PORT','8877')))
     parser.add_argument('--max-depth',type=int,default=6)
@@ -184,7 +197,9 @@ def main(argv=None):
         return 1
     port = server.server_address[1]
     display_host = '127.0.0.1' if args.host in ['0.0.0.0','127.0.0.1'] else args.host
-    print(f'PACE-Data-Tools Dataset Viewer\nRoot: {server.store.root}\nDatasets: {len(server.store.refs)}'
+    roots = server.store.roots
+    root_display = f'Root: {roots[0]}' if len(roots) == 1 else 'Roots:\n  ' + '\n  '.join(map(str, roots))
+    print(f'PACE-Data-Tools Dataset Viewer\n{root_display}\nDatasets: {len(server.store.refs)}'
           f'\nReady: http://{display_host}:{port}\nStop: Ctrl+C',flush=True)
     if os.environ.get('SSH_CONNECTION'):
         print(f'Remote server: forward localhost:{port} through your SSH connection to open it in your browser.',flush=True)

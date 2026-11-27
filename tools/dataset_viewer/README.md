@@ -1,12 +1,19 @@
 # 数据集可视化检查
 
-在项目根目录用一条命令启动，输入既可以是单个数据集，也可以是包含多组数据集的父目录：
+在项目根目录启动查看器。每个参数都可以是单个数据集，或包含多组数据集的父目录：
 
 ```bash
 bash scripts/view_datasets.sh /mnt/cpfs/heping/data/private
 ```
 
-安装项目后，也可以从任意目录运行 `pace-data-tools-view DATASET_DIR`。
+直接查看指定的多个数据集：
+
+```bash
+bash scripts/view_datasets.sh /data/lerobot_run /data/kvdb_run
+```
+
+查看器按传入顺序扫描各个目录，同一数据集只列出一次。安装项目后，也可以从任意目录运行
+`pace-data-tools-view DATASET_DIR [DATASET_DIR ...]`。
 
 终端出现 `Ready: http://127.0.0.1:8877` 后，用浏览器打开该地址。Ctrl+C 停止。
 脚本自动选择项目/当前 Python 环境，沿用现有五项转换依赖；无需 npm、模型、CUDA、
@@ -36,7 +43,8 @@ ssh -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes \
 ## 检查内容
 
 - 自动递归发现 LeRobot（`meta/info.json`）和 KVDB（`label.pkl` + `data.kvdb`），
-  可在同一个父目录混放两种格式。默认发现深度 6；跳过隐藏目录、虚拟环境和 Git，不跟随子目录符号链接。
+  可在同一个父目录混放两种格式。每个传入目录的默认发现深度为 6。
+  跳过隐藏目录、虚拟环境和 Git，不跟随子目录符号链接。
 - 支持 LeRobot v3 的共享 Parquet/MP4 与 episode 偏移，也支持 v2.1 的 episode 文件结构，
   以及 Parquet 内嵌图像。按元数据路径模板读取，不要求每个 episode 单独有一个文件。
 - KVDB 使用标签 index 引用原视频帧，结构扫描只读取长度头并跳过视频 payload。

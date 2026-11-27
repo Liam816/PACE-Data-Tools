@@ -22,11 +22,11 @@ shell 或 Python 脚本运行。视频读写使用 PyAV；环境必须提供可�
 ## dataset_viewer
 
 ```bash
-bash scripts/view_datasets.sh DATASET_DIR
+bash scripts/view_datasets.sh DATASET_DIR [DATASET_DIR ...]
 ```
 
-安装项目后，也可从任意目录运行 `pace-data-tools-view DATASET_DIR`。
-`DATASET_DIR` 可为单个数据集或父目录，自动识别 LeRobot / KVDB。
+安装项目后，也可从任意目录运行 `pace-data-tools-view DATASET_DIR [DATASET_DIR ...]`。
+每个路径都可以是 LeRobot / KVDB 数据集或包含数据集的父目录。
 浏览器访问 `http://127.0.0.1:8877`，Ctrl+C 停止。
 远程 SSH 登录时加 `-L 8877:127.0.0.1:8877`。
 更多参数见 [使用说明](tools/dataset_viewer/README.md)。
