@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
-from .catalog import DatasetRef
+from .catalog import DatasetRef, lerobot_metadata, metadata_directories
 from .media import FileSlice, VideoRef, jpeg
 
 
@@ -107,6 +107,16 @@ class Episode:
     raw: object = None
     issues: list = field(default_factory=list)
     object_id: object = None
+    grounding_views: dict = field(default_factory=dict)
+    grounding_by_mode: dict = field(default_factory=dict)
+
+    @property
+    def grounding_view(self):
+        return self.grounding_views.get('track')
+
+    @property
+    def grounding_boxes(self):
+        return self.grounding_by_mode.get('track', {})
 
     @property
     def length(self): return len(self.state)
@@ -142,7 +152,7 @@ class Episode:
     def detail(self):
         positions = np.unique(np.linspace(0, self.length-1, min(self.length, 1200), dtype=int)) if self.length else np.array([], dtype=int)
         return dict(id=self.id, frames=self.length, expected_frames=self.expected, fps=self.fps,
-                    object_id=self.object_id,
+                    object_id=self.object_id, grounding_view=self.grounding_view, grounding_views=self.grounding_views,
                     success=self.success, task=self.task, cameras=self.cameras, rows=positions,
                     timestamps=self.timestamps[positions], state=self.state[positions], action=self.action[positions],
                     state_names=self.state_names, action_names=self.action_names,
@@ -160,6 +170,12 @@ class Episode:
                       timestamp=self.timestamps[position], episode_success=self.success,
                       state=self.state[position], action=self.action[position],
                       flags={name: values[position] for name, values in self.flags.items()})
+        if self.grounding_views:
+            frame = self.frame_indices[position]
+            layers = {mode: boxes.get(frame, []) for mode, boxes in self.grounding_by_mode.items()}
+            result['grounding_boxes_by_mode'] = layers
+            if 'track' in layers:
+                result['grounding_boxes'] = layers['track']
         if isinstance(self.raw, list): result['pose'] = self.raw[position]
         elif isinstance(self.raw, pd.DataFrame):
             result['fields'] = {name: value for name, value in self.raw.iloc[position].items()
@@ -208,13 +224,14 @@ class Adapter:
 class LeRobotAdapter(Adapter):
     def __init__(self, ref):
         super().__init__(ref)
-        self.metadata = self.read_json('meta/info.json')
+        meta = lerobot_metadata(self.root)
+        self.metadata = json.loads(self.watch(safe_path(meta, 'info.json')).read_text())
         info = self.metadata
         self.fps = float(info.get('fps', 30))
         if self.fps <= 0: raise ValueError('fps must be positive')
         self.features = info.get('features', {})
         self.cameras = camera_order([name for name, feature in self.features.items() if feature.get('dtype') in ['video', 'image']])
-        paths = sorted(self.root.glob('meta/episodes/chunk-*/file-*.parquet'))
+        paths = sorted(meta.glob('episodes/chunk-*/file-*.parquet'))
         records = []
         if paths:
             for path in paths:
@@ -223,7 +240,7 @@ class LeRobotAdapter(Adapter):
                 columns = [name for name in schema if not name.startswith('stats/')]
                 records.extend(pq.read_table(path, columns=columns).to_pylist())
         else:
-            path = self.watch(self.root / 'meta/episodes.jsonl')
+            path = self.watch(meta / 'episodes.jsonl')
             records = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
         self.records = {}
         self.episodes = []
@@ -242,6 +259,53 @@ class LeRobotAdapter(Adapter):
         self.notes.append('相机按 episode 的视频起始偏移 + 行时间戳定位；多个 episode 可以共享同一 MP4。')
         contract = self.read_json('dataset_contract.json')
         if contract: self.notes.append(json.dumps(contract, ensure_ascii=False))
+
+    def load_grounding(self, episode):
+        filename = f'graspable_aabbs_episode_{episode.id:06d}.parquet'
+        sources = {
+            'track': ('grounding_gt_track.parquet', 'graspable_aabbs_v2.parquet', 'graspable_aabbs.parquet', filename),
+            'sf': ('grounding_gt_sf.parquet', 'graspable_aabbs_sf.parquet'),
+            'fix': ('grounding_gt_final.parquet', 'graspable_aabbs_fix.parquet'),
+        }
+        for mode, names in sources.items():
+            try:
+                self.load_grounding_layer(episode, mode, names, filename)
+            except (ValueError, OSError, KeyError, TypeError) as exc:
+                episode.issues.append(issue(f'Grounding GT ({mode}) 读取失败：{exc}', code='grounding'))
+
+    def load_grounding_layer(self, episode, mode, names, episode_filename):
+        columns = ['frame_index', 'object_id', 'object_class', 'bbox_xyxy', 'is_valid']
+        for name in names:
+            for directory in metadata_directories(self.root):
+                path = safe_path(directory, name)
+                if path.is_file():
+                    table = pq.read_table(self.watch(path), columns=columns,
+                                          filters=[('episode_index', '=', episode.id)])
+                    if len(table) or name == episode_filename:
+                        break
+            else:
+                continue
+            break
+        else:
+            return
+        table = table.filter(table['is_valid'])
+        info = json.loads((table.schema.metadata or {}).get(b'gpp.graspable_aabbs', b'{}'))
+        camera = info.get('camera', 'observation.images.top')
+        if camera not in episode.cameras:
+            raise ValueError(f'标注相机不存在：{camera}')
+        shape = self.features[camera].get('shape', [])
+        height = info.get('height') or (shape[0] if len(shape) >= 2 else 0)
+        width = info.get('width') or (shape[1] if len(shape) >= 2 else 0)
+        if not (width > 0 and height > 0):
+            raise ValueError('缺少标注原图尺寸')
+        boxes = {}
+        for row in table.to_pylist():
+            x, y, right, bottom = row['bbox_xyxy']
+            if 0 <= x < right <= width and 0 <= y < bottom <= height:
+                boxes.setdefault(row['frame_index'], []).append(
+                    dict(id=row['object_id'], label=row['object_class'], xyxy=row['bbox_xyxy']))
+        episode.grounding_by_mode[mode] = boxes
+        episode.grounding_views[mode] = dict(camera=camera, width=width, height=height)
 
     def path_for(self, record, kind, camera=None):
         identity = int(record['episode_index'])
@@ -280,12 +344,14 @@ class LeRobotAdapter(Adapter):
         success = binary(rows.is_success.iloc[-1]) if n and 'is_success' in rows else summary['success']
         if summary['success'] is not None and success != summary['success']:
             problems.append(issue('episode 元数据与末帧 is_success 不一致', 'warning', n-1, 'success'))
-        return Episode(identity, state, action, snames, anames,
+        episode = Episode(identity, state, action, snames, anames,
                        rows.timestamp.to_numpy(dtype=float) if 'timestamp' in rows else np.arange(n)/self.fps,
                        rows.frame_index.to_numpy(dtype=float) if 'frame_index' in rows else np.arange(n),
                        rows['index'].to_numpy(dtype=float) if 'index' in rows else np.arange(n,dtype=float), flags, self.cameras, videos, success,
                        summary['task'], int(record['length']), self.fps, rows, problems,
                        object_id=record.get('object_id')).check()
+        self.load_grounding(episode)
+        return episode
 
     def frame(self, data, row, camera, cache):
         if camera in self.features and self.features[camera].get('dtype') == 'image':

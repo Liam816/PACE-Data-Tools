@@ -8,6 +8,28 @@ import os
 from pathlib import Path
 
 
+def metadata_directories(root: Path):
+    mounted = root / 'meta'
+    dataset = os.environ.get('PACE_GROUNDING_DATASET')
+    directory = os.environ.get('PACE_GROUNDING_META')
+    if dataset and directory and root == Path(dataset).expanduser().resolve():
+        external = Path(directory).expanduser().resolve()
+        if (external / 'info.json').is_file():
+            # A metadata mirror stays readable even if the OSS mount shadows meta/.
+            yield external
+            yield mounted
+        else:
+            yield mounted
+            yield external
+    else:
+        yield mounted
+
+
+
+def lerobot_metadata(root: Path):
+    return next((p for p in metadata_directories(root) if (p / 'info.json').is_file()), root / 'meta')
+
+
 @dataclass(frozen=True)
 class DatasetRef:
     id: str
@@ -21,7 +43,7 @@ class DatasetRef:
                       frames=None, fps=None, robot=None, error=None)
         try:
             if self.format == 'lerobot':
-                info = json.loads((self.path / 'meta/info.json').read_text())
+                info = json.loads((lerobot_metadata(self.path) / 'info.json').read_text())
                 result.update(episodes=info.get('total_episodes'), frames=info.get('total_frames'),
                               fps=info.get('fps'), robot=info.get('robot_type'),
                               version=info.get('codebase_version', 'unknown'))
@@ -40,7 +62,7 @@ class DatasetRef:
 def detect(path: Path):
     if (path / 'data.kvdb').is_file() and (path / 'label.pkl').is_file():
         return 'kvdb'
-    if (path / 'meta/info.json').is_file():
+    if (lerobot_metadata(path) / 'info.json').is_file():
         return 'lerobot'
     return None
 

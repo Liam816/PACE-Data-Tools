@@ -12,6 +12,7 @@ const S = {
   frameToken: 0,
   page: 0,
   playing: false,
+  groundingMode: "off",
   timer: null,
   debounce: null,
   controller: null,
@@ -367,10 +368,25 @@ async function selectEpisode(id, row = 0, push = true) {
         img.hidden = true;
         const message = node("p", "正在读取图像…", "camera-message");
         screen.append(img, message);
+        const views = data.grounding_views || (data.grounding_view ? { track: data.grounding_view } : {});
+        const modes = ["track", "sf", "fix"].filter((mode) => views[mode]?.camera === camera);
+        if (modes.length) {
+          const overlay = svgNode("svg", { class: "grounding-overlay", "aria-hidden": "true" });
+          const toggle = node("button", "", "grounding-toggle");
+          toggle.type = "button";
+          toggle.dataset.modes = modes.join(" ");
+          toggle.addEventListener("click", () => {
+            S.groundingMode = toggle.dataset.nextMode;
+            renderGrounding();
+          });
+          head.append(toggle);
+          screen.append(overlay);
+        }
         card.append(head, screen);
         return card;
       }),
     );
+    renderGrounding();
     if (!data.cameras.length)
       $("camera-grid").append(
         node("p", "没有发现相机字段或视频键。", "notice"),
@@ -491,6 +507,34 @@ async function imageFor(camera, row, signal) {
     throw e;
   }
 }
+function renderGrounding() {
+  const labels = { track: "Track", sf: "SF", fix: "Fix", off: "关闭" };
+  for (const toggle of $("camera-grid").querySelectorAll(".grounding-toggle")) {
+    const card = toggle.closest(".camera");
+    const modes = toggle.dataset.modes.split(" ");
+    const mode = modes.includes(S.groundingMode) ? S.groundingMode : "off";
+    const cycle = ["off", ...modes];
+    const next = cycle[(cycle.indexOf(mode) + 1) % cycle.length];
+    toggle.textContent = `Grounding GT · ${labels[mode]}`;
+    toggle.title = `点击切换到${labels[next]}`;
+    toggle.dataset.mode = mode;
+    toggle.dataset.nextMode = next;
+    const overlay = card.querySelector(".grounding-overlay");
+    overlay.replaceChildren();
+    if (mode === "off" || card.classList.contains("has-error") || card.querySelector("img").hidden) continue;
+    const view = S.episode.grounding_views?.[mode] || S.episode.grounding_view;
+    overlay.setAttribute("viewBox", `0 0 ${view.width} ${view.height}`);
+    const boxes = S.rowData?.grounding_boxes_by_mode?.[mode] ||
+      (mode === "track" ? S.rowData?.grounding_boxes : []);
+    for (const { id, label, xyxy: [x, y, right, bottom] } of boxes || []) {
+      overlay.append(
+        svgNode("rect", { x, y, width: right - x, height: bottom - y }),
+        svgNode("text", { x, y: Math.max(16, y - 4) }, `${label} #${id}`),
+      );
+    }
+  }
+}
+
 async function setFrame(row) {
   if (!S.episode || !S.episode.frames) return;
   row = Math.max(0, Math.min(Math.round(row), S.episode.frames - 1));
@@ -544,6 +588,7 @@ async function setFrame(row) {
         });
       }
     });
+    renderGrounding();
     $("time-label").textContent =
       `行 ${row} · frame_index ${number(data.frame_index, 0)} · index ${number(data.index, 0)} · ${number(data.timestamp, 4)} s`;
     const flag = Object.entries(data.flags).map(
